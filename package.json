@@ -23,7 +23,7 @@
     "@playwright/test": "1.65.1",
     "@vitejs/plugin-react": "^6.3.0",
     "eslint": "^9.39.5",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-jsdoc": "^65.5.0",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",

@@ -34,3 +34,79 @@ export function isoDateIn(days) {
   const date = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
   return date.toLocaleDateString('sv-SE', {timeZone: 'Europe/Bucharest'});
 }
+
+/**
+ * Textul cu ziua din capul coloanei din calendar, de exemplu „25 noiembrie”.
+ * @param {string} isoDate
+ * @return {string}
+ */
+function dayLabel(isoDate) {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString('ro-RO', {
+    day: 'numeric',
+    month: 'long',
+  });
+}
+
+/**
+ * Așteaptă ca săptămâna afișată să se fi încărcat: intervalele sau mesajul
+ * că nu există intervale. Fără asta, testul ar decide înainte de răspunsul
+ * serverului.
+ * @param {import('@playwright/test').Page} page
+ */
+async function waitForWeek(page) {
+  await expect(page.getByText('Se încarcă intervalele…')).toHaveCount(0);
+  await page
+    .getByRole('table')
+    .or(page.getByText('Nu există intervale în această săptămână.'))
+    .first()
+    .waitFor();
+}
+
+/**
+ * Deschide calendarul sălii din catalog, merge la săptămâna cu ziua dată și
+ * întoarce linkul intervalului (există doar dacă intervalul e liber).
+ * @param {import('@playwright/test').Page} page
+ * @param {string} facility Numele sălii.
+ * @param {string} day Ziua, AAAA-LL-ZZ.
+ * @param {string} hours Intervalul, de exemplu „8:00 – 10:00”.
+ * @return {Promise<import('@playwright/test').Locator>}
+ */
+export async function openCalendarOnDay(page, facility, day, hours) {
+  await page.goto('/catalog');
+  await page
+    .getByRole('article')
+    .filter({hasText: facility})
+    .getByRole('link', {name: 'Vezi calendar'})
+    .click();
+  await expect(
+    page.getByRole('heading', {name: new RegExp(facility)}),
+  ).toBeVisible();
+  // Ziua poate cădea în săptămâna următoare (de exemplu, vinerea).
+  await waitForWeek(page);
+  if (!(await page.getByText(dayLabel(day), {exact: true}).isVisible())) {
+    await page.getByRole('button', {name: /Săptămâna următoare/}).click();
+    await waitForWeek(page);
+  }
+  return page.getByRole('link', {
+    name: `Rezervă intervalul ${hours} din ${day}`,
+  });
+}
+
+/**
+ * Rezervă un interval liber, din catalog până la „Rezervare confirmată”.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} facility Numele sălii.
+ * @param {string} day Ziua, AAAA-LL-ZZ.
+ * @param {string} hours Intervalul, de exemplu „8:00 – 10:00”.
+ */
+export async function bookSlot(page, facility, day, hours) {
+  await (await openCalendarOnDay(page, facility, day, hours)).click();
+  await page
+    .getByLabel('Am citit și sunt de acord cu regulamentul sălii')
+    .check();
+  await page.getByRole('button', {name: 'Confirmă rezervarea'}).click();
+  await expect(
+    page.getByRole('heading', {name: 'Rezervare confirmată'}),
+  ).toBeVisible();
+}

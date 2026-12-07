@@ -2,70 +2,24 @@
 // anulare, parcurs ca un student.
 import {expect, test} from '@playwright/test';
 
-import {ACCOUNTS, isoDateIn, logIn} from './helpers.js';
+import {
+  ACCOUNTS,
+  bookSlot,
+  isoDateIn,
+  logIn,
+  openCalendarOnDay,
+} from './helpers.js';
 
 // Peste 3 zile, ca rezervarea să poată fi și anulată (minimum 24 de ore).
 const DAY = isoDateIn(3);
 const FACILITY = 'Teren baschet';
-const SLOT = `Rezervă intervalul 8:00 – 10:00 din ${DAY}`;
-
-/**
- * Deschide calendarul sălii din catalog și merge la săptămâna cu ziua DAY.
- * @param {import('@playwright/test').Page} page
- */
-async function openCalendarOnDay(page) {
-  await page.goto('/catalog');
-  await page
-    .getByRole('article')
-    .filter({hasText: FACILITY})
-    .getByRole('link', {name: 'Vezi calendar'})
-    .click();
-  await expect(
-    page.getByRole('heading', {name: new RegExp(FACILITY)}),
-  ).toBeVisible();
-  // Ziua poate cădea în săptămâna următoare (de exemplu, vinerea).
-  const slot = page.getByRole('link', {name: SLOT});
-  await waitForWeek(page);
-  if (!(await page.getByText(dayLabel(DAY), {exact: true}).isVisible())) {
-    await page.getByRole('button', {name: /Săptămâna următoare/}).click();
-    await waitForWeek(page);
-  }
-  return slot;
-}
-
-/**
- * Textul cu ziua din capul coloanei din calendar, de exemplu „25 noiembrie”.
- * @param {string} isoDate
- * @return {string}
- */
-function dayLabel(isoDate) {
-  const [year, month, day] = isoDate.split('-').map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString('ro-RO', {
-    day: 'numeric',
-    month: 'long',
-  });
-}
-
-/**
- * Așteaptă ca săptămâna afișată să se fi încărcat: intervalele sau mesajul
- * că nu există intervale. Fără asta, testul ar decide înainte de răspunsul
- * serverului.
- * @param {import('@playwright/test').Page} page
- */
-async function waitForWeek(page) {
-  await expect(page.getByText('Se încarcă intervalele…')).toHaveCount(0);
-  await page
-    .getByRole('table')
-    .or(page.getByText('Nu există intervale în această săptămână.'))
-    .first()
-    .waitFor();
-}
+const HOURS = '8:00 – 10:00';
 
 test('studentul rezervă un interval și apoi îl anulează', async ({page}) => {
   await logIn(page, ACCOUNTS.client);
 
   // Calendarul: intervalul e liber și duce la pagina de confirmare.
-  const slot = await openCalendarOnDay(page);
+  const slot = await openCalendarOnDay(page, FACILITY, DAY, HOURS);
   await slot.click();
   await expect(
     page.getByRole('heading', {name: 'Confirmă rezervarea'}),
@@ -101,7 +55,9 @@ test('studentul rezervă un interval și apoi îl anulează', async ({page}) => 
   ).toContainText('Anulată');
 
   // Intervalul e din nou liber în calendar.
-  await expect(await openCalendarOnDay(page)).toBeVisible();
+  await expect(
+    await openCalendarOnDay(page, FACILITY, DAY, HOURS),
+  ).toBeVisible();
 });
 
 test('un interval ocupat nu mai poate fi rezervat de altcineva', async ({
@@ -109,18 +65,11 @@ test('un interval ocupat nu mai poate fi rezervat de altcineva', async ({
 }) => {
   // Ana rezervă intervalul, apoi Mihai îl găsește ocupat.
   await logIn(page, ACCOUNTS.client);
-  await (await openCalendarOnDay(page)).click();
-  await page
-    .getByLabel('Am citit și sunt de acord cu regulamentul sălii')
-    .check();
-  await page.getByRole('button', {name: 'Confirmă rezervarea'}).click();
-  await expect(
-    page.getByRole('heading', {name: 'Rezervare confirmată'}),
-  ).toBeVisible();
+  await bookSlot(page, FACILITY, DAY, HOURS);
   await page.getByRole('button', {name: 'Ieșire'}).click();
 
   await logIn(page, ACCOUNTS.otherClient);
-  const slot = await openCalendarOnDay(page);
+  const slot = await openCalendarOnDay(page, FACILITY, DAY, HOURS);
 
   await expect(slot).toHaveCount(0);
 });

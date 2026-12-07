@@ -127,6 +127,22 @@ export async function updateSchedule(id, schedule) {
 }
 
 /**
+ * Programează o mentenanță (manager sau administrator): intervalele din
+ * perioadă se blochează, iar rezervările lor se anulează. Întoarce mentenanța,
+ * cu `rezervari_anulate`: câte rezervări s-au anulat.
+ * @param {(number|string)} id
+ * @param {{data_start: string, data_sfarsit: string, motiv: string}} data
+ *     Momentele în ora României, „AAAA-LL-ZZTHH:MM”.
+ * @return {Promise<Object>}
+ */
+export async function scheduleMaintenance(id, data) {
+  return request(`${FACILITIES_PATH}/${encodeURIComponent(id)}/mentenanta`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+/**
  * Adaugă o facilitate nouă și o întoarce, cu id-ul primit de la server.
  * @param {Object} facility
  * @return {Promise<Object>}

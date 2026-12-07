@@ -54,7 +54,7 @@ function dayLabel(isoDate) {
  * serverului.
  * @param {import('@playwright/test').Page} page
  */
-async function waitForWeek(page) {
+export async function waitForWeek(page) {
   await expect(page.getByText('Se încarcă intervalele…')).toHaveCount(0);
   await page
     .getByRole('table')

@@ -10,7 +10,7 @@ const STATUS_LABELS = {
 
 /**
  * Cardul unei facilități din listă, cu butoanele de editare și ștergere și
- * linkul către regulamentul ei.
+ * linkurile către regulamentul și mentenanța ei.
  * @param {Object} props
  * @param {Object} props.facility
  * @param {Object=} props.schedule Programul din API; lipsește dacă nu a
@@ -65,6 +65,12 @@ export function FacilityCard({facility, schedule, disabled, onEdit, onDelete}) {
           className="button button-secondary"
         >
           Regulament
+        </Link>
+        <Link
+          to={`/facilitati/${facility.id}/mentenanta`}
+          className="button button-secondary"
+        >
+          Mentenanță
         </Link>
         {onDelete && (
           <button

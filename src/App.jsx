@@ -8,6 +8,7 @@ import {CatalogPage} from './pages/CatalogPage.jsx';
 import {FacilitiesPage} from './pages/FacilitiesPage.jsx';
 import {ForgotPasswordPage} from './pages/ForgotPasswordPage.jsx';
 import {LoginPage} from './pages/LoginPage.jsx';
+import {MaintenancePage} from './pages/MaintenancePage.jsx';
 import {MyBookingsPage} from './pages/MyBookingsPage.jsx';
 import {NewPasswordPage} from './pages/NewPasswordPage.jsx';
 import {NotificationsPage} from './pages/NotificationsPage.jsx';
@@ -70,6 +71,14 @@ export function App() {
           element={
             <RequireAuth roles={FACILITY_ADMIN_ROLES}>
               <RegulationPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/facilitati/:id/mentenanta"
+          element={
+            <RequireAuth roles={FACILITY_ADMIN_ROLES}>
+              <MaintenancePage />
             </RequireAuth>
           }
         />

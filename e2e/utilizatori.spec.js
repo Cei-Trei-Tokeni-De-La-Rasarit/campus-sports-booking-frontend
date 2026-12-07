@@ -48,8 +48,11 @@ async function changeRole(page, email, role, facilities = []) {
 test('administratorul vede utilizatorii și îi filtrează', async ({page}) => {
   await openUsers(page);
 
-  // Antetul și cei 4 utilizatori din datele de demo.
-  await expect(page.getByRole('row')).toHaveCount(5);
+  // Cei 4 utilizatori din datele de demo (alte teste, ca e2e/cont.spec.js,
+  // pot adăuga conturi noi în aceeași bază, deci nu numărăm rândurile).
+  for (const email of Object.values(ACCOUNTS)) {
+    await expect(userRow(page, email)).toBeVisible();
+  }
   await expect(userRow(page, ACCOUNTS.manager)).toContainText(
     'Sala de tenis Nr. 3, Teren sintetic 1',
   );

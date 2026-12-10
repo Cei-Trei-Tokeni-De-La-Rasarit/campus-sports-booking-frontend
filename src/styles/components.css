@@ -1554,3 +1554,84 @@ button.notification-content {
     width: 100%;
   }
 }
+
+/* Recenziile sălilor (KAN-66, KAN-67) */
+.facility-reviews {
+  margin-top: 2rem;
+}
+
+.review-average {
+  margin: 0 0 1rem;
+}
+
+.review-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.review {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  background: var(--color-surface);
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.review-rating {
+  color: var(--color-blocked-text);
+  letter-spacing: 0.1em;
+}
+
+.review-date {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.review-text,
+.review-reply {
+  margin: 0.5rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.review-reply {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--color-primary);
+}
+
+.feedback-form {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.feedback-rating {
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.feedback-rating legend {
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.feedback-rating-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}

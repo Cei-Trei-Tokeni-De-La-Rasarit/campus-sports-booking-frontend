@@ -25,16 +25,24 @@ function validateFeedback(rating, comment) {
 
 /**
  * Formularul de recenzie: nota de la 1 la 5 (obligatorie) și un comentariu.
+ * Pentru o recenzie existentă, câmpurile pornesc cu valorile ei.
  * @param {Object} props
  * @param {string} props.idPrefix Face id-urile câmpurilor unice în pagină.
+ * @param {?Object=} props.review Recenzia existentă, dacă se modifică.
  * @param {boolean} props.isSaving Dacă cererea este în curs.
  * @param {function({nota: number, comentariu: (string|undefined)}): void}
  *     props.onSubmit Comentariul gol nu se trimite.
  * @param {function(): void} props.onCancel
  */
-export function FeedbackForm({idPrefix, isSaving, onSubmit, onCancel}) {
-  const [rating, setRating] = useState(null);
-  const [comment, setComment] = useState('');
+export function FeedbackForm({
+  idPrefix,
+  review = null,
+  isSaving,
+  onSubmit,
+  onCancel,
+}) {
+  const [rating, setRating] = useState(review?.nota ?? null);
+  const [comment, setComment] = useState(review?.comentariu ?? '');
   const [errors, setErrors] = useState({});
 
   function handleSubmit(event) {
@@ -105,7 +113,11 @@ export function FeedbackForm({idPrefix, isSaving, onSubmit, onCancel}) {
           className="button button-primary"
           disabled={isSaving}
         >
-          {isSaving ? 'Se trimite…' : 'Trimite recenzia'}
+          {isSaving
+            ? 'Se trimite…'
+            : review
+              ? 'Salvează recenzia'
+              : 'Trimite recenzia'}
         </button>
         <button
           type="button"

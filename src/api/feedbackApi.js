@@ -24,3 +24,17 @@ export async function createFeedback(feedback) {
 export async function listFacilityFeedback(facilityId) {
   return request(`/facilitati/${encodeURIComponent(facilityId)}/feedback`);
 }
+
+/**
+ * Salvează răspunsul public al managerului la o recenzie și întoarce recenzia.
+ * Serverul răspunde 403 dacă managerul nu are sala alocată.
+ * @param {number} feedbackId
+ * @param {string} reply
+ * @return {Promise<Object>}
+ */
+export async function replyToFeedback(feedbackId, reply) {
+  return request(`/feedback/${encodeURIComponent(feedbackId)}/raspuns`, {
+    method: 'PUT',
+    body: JSON.stringify({raspuns_manager: reply}),
+  });
+}

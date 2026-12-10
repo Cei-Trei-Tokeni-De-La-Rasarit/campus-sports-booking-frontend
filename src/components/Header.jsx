@@ -79,6 +79,11 @@ export function Header() {
             Facilități
           </NavLink>
         )}
+        {user && FACILITY_ADMIN_ROLES.includes(user.rol) && (
+          <NavLink to="/feedback-primit" className="header-link">
+            Feedback primit
+          </NavLink>
+        )}
         {user?.rol === 'administrator' && (
           <NavLink to="/utilizatori" className="header-link">
             Utilizatori

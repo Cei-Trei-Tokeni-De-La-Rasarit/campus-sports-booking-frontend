@@ -1302,6 +1302,42 @@ button.notification-content {
   text-decoration: none;
 }
 
+/* Lista de așteptare (ecranul 2-slot-ocupat-lista-asteptare, KAN-139) */
+.waitlist-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.waitlist-actions {
+  flex-wrap: wrap;
+}
+
+.waitlist-free-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.waitlist-free-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.waitlist-free-item .button {
+  padding: 8px 28px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
 /* Rezervările mele (ecranul D-rezervarile-mele din Figma) */
 .my-bookings-page {
   display: flex;

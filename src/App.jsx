@@ -15,6 +15,7 @@ import {NewPasswordPage} from './pages/NewPasswordPage.jsx';
 import {NotificationsPage} from './pages/NotificationsPage.jsx';
 import {RegulationPage} from './pages/RegulationPage.jsx';
 import {UsersPage} from './pages/UsersPage.jsx';
+import {WaitlistPage} from './pages/WaitlistPage.jsx';
 import {ReschedulePage} from './pages/ReschedulePage.jsx';
 
 // Rolurile care pot administra facilitățile.
@@ -105,6 +106,14 @@ export function App() {
           element={
             <RequireAuth>
               <BookingPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/facilitati/:id/lista-asteptare/:slotId"
+          element={
+            <RequireAuth>
+              <WaitlistPage />
             </RequireAuth>
           }
         />

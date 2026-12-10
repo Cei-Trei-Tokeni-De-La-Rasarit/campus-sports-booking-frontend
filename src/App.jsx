@@ -6,6 +6,7 @@ import {BookingPage} from './pages/BookingPage.jsx';
 import {CalendarPage} from './pages/CalendarPage.jsx';
 import {CatalogPage} from './pages/CatalogPage.jsx';
 import {FacilitiesPage} from './pages/FacilitiesPage.jsx';
+import {FeedbackReceivedPage} from './pages/FeedbackReceivedPage.jsx';
 import {ForgotPasswordPage} from './pages/ForgotPasswordPage.jsx';
 import {LoginPage} from './pages/LoginPage.jsx';
 import {MaintenancePage} from './pages/MaintenancePage.jsx';
@@ -79,6 +80,14 @@ export function App() {
           element={
             <RequireAuth roles={FACILITY_ADMIN_ROLES}>
               <MaintenancePage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/feedback-primit"
+          element={
+            <RequireAuth roles={FACILITY_ADMIN_ROLES}>
+              <FeedbackReceivedPage />
             </RequireAuth>
           }
         />

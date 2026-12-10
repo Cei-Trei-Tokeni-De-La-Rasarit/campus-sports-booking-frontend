@@ -28,9 +28,15 @@ export async function listFacilityFeedback(facilityId) {
 }
 
 /**
- * Întoarce recenziile utilizatorului autentificat, câte una per sală.
- * @return {Promise<Array<Object>>}
+ * Salvează răspunsul public al managerului la o recenzie și întoarce recenzia.
+ * Serverul răspunde 403 dacă managerul nu are sala alocată.
+ * @param {number} feedbackId
+ * @param {string} reply
+ * @return {Promise<Object>}
  */
-export async function listMyFeedback() {
-  return request('/feedback/mele');
+export async function replyToFeedback(feedbackId, reply) {
+  return request(`/feedback/${encodeURIComponent(feedbackId)}/raspuns`, {
+    method: 'PUT',
+    body: JSON.stringify({raspuns_manager: reply}),
+  });
 }

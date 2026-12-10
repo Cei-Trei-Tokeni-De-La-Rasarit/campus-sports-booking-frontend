@@ -2,7 +2,7 @@ import {useCallback, useEffect, useState} from 'react';
 import {Link, useLocation} from 'react-router';
 
 import {cancelBooking, listMyBookings} from '../api/bookingApi.js';
-import {getFacility} from '../api/facilityApi.js';
+import {getFacility, getRegulation} from '../api/facilityApi.js';
 import {createFeedback, listMyFeedback} from '../api/feedbackApi.js';
 import {
   confirmWaitlistOffer,
@@ -88,17 +88,92 @@ function SlotText({slot, facility}) {
 }
 
 /**
+ * Regulamentul sălii pentru o ofertă din lista de așteptare (KAN-140), restrâns
+ * sub „Regulamentul sălii”, și bifa de acceptare. Regulamentul lipsă (404) nu e
+ * o eroare: unele săli nu au regulament publicat.
+ * @param {Object} props
+ * @param {number} props.facilityId
+ * @param {boolean} props.accepted
+ * @param {function(boolean): void} props.onAcceptedChange
+ * @param {boolean} props.disabled
+ */
+function OfferRules({facilityId, accepted, onAcceptedChange, disabled}) {
+  // Textul, împreună cu sala pentru care a venit; undefined cât se încarcă.
+  const [loaded, setLoaded] = useState({facilityId: null});
+  const isLoaded = loaded.facilityId === facilityId;
+  const rules = isLoaded ? loaded.rules : undefined;
+
+  useEffect(() => {
+    let isCurrent = true;
+    getRegulation(facilityId)
+      .then((regulation) => ({rules: regulation.text}))
+      .catch((error) =>
+        error.status === 404
+          ? {rules: null}
+          : {rules: null, error: error.message},
+      )
+      .then((data) => isCurrent && setLoaded({facilityId, ...data}));
+    return () => {
+      isCurrent = false;
+    };
+  }, [facilityId]);
+
+  let text;
+  if (isLoaded && loaded.error) {
+    text = (
+      <p className="my-booking-error" role="alert">
+        Regulamentul nu s-a putut încărca ({loaded.error}).
+      </p>
+    );
+  } else if (rules === undefined) {
+    text = <p className="empty-state">Se încarcă regulamentul…</p>;
+  } else if (rules === null) {
+    text = <p className="empty-state">Sala nu are un regulament publicat.</p>;
+  } else {
+    text = (
+      <div className="booking-rules">
+        {rules
+          .split('\n')
+          .filter((line) => line.trim())
+          .map((line, index) => (
+            <p key={index}>{line}</p>
+          ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="waitlist-rules">
+      <details>
+        <summary>Regulamentul sălii</summary>
+        {text}
+      </details>
+      <label className="booking-accept">
+        <input
+          type="checkbox"
+          checked={accepted}
+          onChange={(event) => onAcceptedChange(event.target.checked)}
+          disabled={disabled}
+        />
+        Am citit și sunt de acord cu regulamentul sălii
+      </label>
+    </div>
+  );
+}
+
+/**
  * O înscriere pe lista de așteptare (KAN-139). Cât așteaptă: locul la rând și
  * „Ieși de pe listă”, cu confirmare. Când intervalul i se oferă: minutele
- * rămase și „Preia intervalul”.
+ * rămase, regulamentul sălii de acceptat (KAN-140) și „Preia intervalul”.
  * @param {Object} props
  * @param {Object} props.entry
  * @param {?Object} props.facility
  * @param {function(number): Promise<void>} props.onLeave
- * @param {function(number): Promise<void>} props.onConfirm
+ * @param {function(number, boolean): Promise<void>} props.onConfirm
  */
 function WaitlistItem({entry, facility, onLeave, onConfirm}) {
   const [isConfirmingLeave, setIsConfirmingLeave] = useState(false);
+  const [accepted, setAccepted] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState(null);
   const [now, setNow] = useState(() => new Date());
@@ -155,6 +230,14 @@ function WaitlistItem({entry, facility, onLeave, onConfirm}) {
             : 'Timpul de confirmare a expirat.'}
         </p>
       )}
+      {isOffered && minutesLeft > 0 && !isConfirmingLeave && (
+        <OfferRules
+          facilityId={entry.slot.facilitate_id}
+          accepted={accepted}
+          onAcceptedChange={setAccepted}
+          disabled={isBusy}
+        />
+      )}
       {isConfirmingLeave ? (
         <div className="my-booking-actions">
           <span className="my-booking-question">Sigur ieși de pe listă?</span>
@@ -181,8 +264,8 @@ function WaitlistItem({entry, facility, onLeave, onConfirm}) {
             <button
               type="button"
               className="button button-primary"
-              disabled={isBusy}
-              onClick={() => run(onConfirm)}
+              disabled={isBusy || !accepted}
+              onClick={() => run((id) => onConfirm(id, accepted))}
             >
               {isBusy ? 'Se preia…' : 'Preia intervalul'}
             </button>
@@ -603,9 +686,9 @@ export function MyBookingsPage() {
   );
 
   const handleConfirmOffer = useCallback(
-    (entryId) =>
+    (entryId, rulesAccepted) =>
       runWaitlistAction(
-        () => confirmWaitlistOffer(entryId),
+        () => confirmWaitlistOffer(entryId, rulesAccepted),
         'Ai preluat intervalul. Rezervarea apare în „Rezervări viitoare”.',
       ),
     [runWaitlistAction],

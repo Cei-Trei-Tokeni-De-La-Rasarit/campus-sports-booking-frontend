@@ -40,11 +40,17 @@ export async function leaveWaitlist(entryId) {
 
 /**
  * Preia intervalul eliberat care i-a fost oferit utilizatorului și întoarce
- * rezervarea nouă. Serverul răspunde 409 dacă oferta a expirat, intervalul nu
- * i-a fost oferit sau rezervarea încalcă o regulă (maximum 3 active).
+ * rezervarea nouă. Ca la o rezervare obișnuită, regulamentul sălii trebuie
+ * acceptat (altfel serverul răspunde 400). Serverul răspunde 409 dacă oferta
+ * a expirat, intervalul nu i-a fost oferit sau rezervarea încalcă o regulă
+ * (maximum 3 active).
  * @param {number} entryId
+ * @param {boolean} rulesAccepted Dacă regulamentul sălii a fost acceptat.
  * @return {Promise<Object>}
  */
-export async function confirmWaitlistOffer(entryId) {
-  return request(`/lista-asteptare/${entryId}/confirmare`, {method: 'POST'});
+export async function confirmWaitlistOffer(entryId, rulesAccepted) {
+  return request(`/lista-asteptare/${entryId}/confirmare`, {
+    method: 'POST',
+    body: JSON.stringify({regulament_acceptat: rulesAccepted}),
+  });
 }

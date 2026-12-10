@@ -1672,3 +1672,19 @@ button.notification-content {
   align-items: center;
   gap: 0.25rem;
 }
+
+/* Regulamentul și bifa pentru preluarea din lista de așteptare (KAN-140). */
+.waitlist-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.waitlist-rules summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.waitlist-rules .booking-rules {
+  margin-top: 8px;
+}

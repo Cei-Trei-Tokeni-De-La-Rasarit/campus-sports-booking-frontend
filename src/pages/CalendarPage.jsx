@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react';
 import {Link, useParams} from 'react-router';
 
 import {getFacility, getSchedule} from '../api/facilityApi.js';
+import {FacilityReviews} from '../components/FacilityReviews.jsx';
 import {WeekCalendar} from '../components/WeekCalendar.jsx';
 import {WeekNavigation} from '../components/WeekNavigation.jsx';
 import {useWeekSlots} from '../hooks/useWeekSlots.js';
@@ -112,6 +113,8 @@ export function CalendarPage() {
       <p className="calendar-note">
         Intervalele ocupate sau blocate pentru mentenanță nu pot fi rezervate.
       </p>
+
+      <FacilityReviews facilityId={id} />
     </main>
   );
 }

@@ -3,6 +3,8 @@ import {Link, useLocation} from 'react-router';
 
 import {cancelBooking, listMyBookings} from '../api/bookingApi.js';
 import {getFacility} from '../api/facilityApi.js';
+import {createFeedback} from '../api/feedbackApi.js';
+import {FeedbackForm} from '../components/FeedbackForm.jsx';
 import {
   CANCELLATION_NOTICE_HOURS,
   canBeCancelled,
@@ -120,8 +122,74 @@ function BookingActions({booking, onCancel}) {
 }
 
 /**
+ * Recenzia pentru o rezervare finalizată (KAN-66): butonul „Lasă o recenzie”
+ * deschide formularul; după trimitere rămâne un mesaj de mulțumire.
+ * @param {Object} props
+ * @param {Object} props.booking
+ */
+function FeedbackActions({booking}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSent, setIsSent] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function handleSubmit(data) {
+    setIsSaving(true);
+    setError(null);
+    try {
+      await createFeedback({
+        facilitate_id: booking.slot.facilitate_id,
+        ...data,
+      });
+      setIsSent(true);
+      setIsOpen(false);
+    } catch (submitError) {
+      setError(submitError.message);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  if (isSent) {
+    return (
+      <p className="my-booking-hint" role="status">
+        Mulțumim pentru recenzie! Apare acum pe pagina sălii.
+      </p>
+    );
+  }
+  return (
+    <>
+      {isOpen ? (
+        <FeedbackForm
+          idPrefix={`feedback-${booking.id}`}
+          isSaving={isSaving}
+          onSubmit={handleSubmit}
+          onCancel={() => setIsOpen(false)}
+        />
+      ) : (
+        <div className="my-booking-actions">
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={() => setIsOpen(true)}
+          >
+            Lasă o recenzie
+          </button>
+        </div>
+      )}
+      {error && (
+        <p className="my-booking-error" role="alert">
+          {error}
+        </p>
+      )}
+    </>
+  );
+}
+
+/**
  * O rezervare din listă: sala, ziua, intervalul și starea; rezervările
- * viitoare au și butoanele de reprogramare și anulare.
+ * viitoare au și butoanele de reprogramare și anulare, iar cele finalizate
+ * butonul de recenzie.
  * @param {Object} props
  * @param {Object} props.booking
  * @param {?Object} props.facility
@@ -146,6 +214,7 @@ function BookingItem({booking, facility, onCancel}) {
         <span className={`availability ${badge.className}`}>{badge.label}</span>
       </div>
       {onCancel && <BookingActions booking={booking} onCancel={onCancel} />}
+      {booking.stare === 'finalizata' && <FeedbackActions booking={booking} />}
     </li>
   );
 }

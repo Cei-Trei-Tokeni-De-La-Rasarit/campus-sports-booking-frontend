@@ -6,10 +6,12 @@ import {request} from './request.js';
  * în ordinea intervalelor. Fiecare are `pozitie` (locul la rând) și
  * `oferta_expira_la`: null cât așteaptă, sau momentul până la care poate
  * prelua intervalul eliberat.
+ * @param {{quiet?: boolean}} [options] `quiet`: un 401 sau 403 nu duce la
+ *     autentificare (pentru recitirea din fundal).
  * @return {Promise<Array<Object>>}
  */
-export async function listMyWaitlist() {
-  return request('/lista-asteptare');
+export async function listMyWaitlist({quiet = false} = {}) {
+  return request('/lista-asteptare', {skipAuthHandlers: quiet});
 }
 
 /**

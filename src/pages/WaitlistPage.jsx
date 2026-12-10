@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import {Link, useParams, useSearchParams} from 'react-router';
 
+import {listMyBookings} from '../api/bookingApi.js';
 import {getFacility, listSlots} from '../api/facilityApi.js';
 import {joinWaitlist} from '../api/waitlistApi.js';
 import {
@@ -16,19 +17,27 @@ const VALID_ID = /^[1-9]\d{0,9}$/;
 const VALID_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * Încarcă sala și sloturile zilei: slotul ales și celelalte intervale.
+ * Încarcă sala, sloturile zilei (slotul ales și celelalte intervale) și
+ * dacă intervalul ales e chiar rezervarea utilizatorului: calendarul nu
+ * știe ale cui sunt intervalele ocupate.
  * @param {string} facilityId
  * @param {string} slotId
  * @param {string} date
- * @return {Promise<{facility: Object, slot: ?Object, slots: Array<Object>}>}
+ * @return {Promise<{facility: Object, slot: ?Object, slots: Array<Object>,
+ *     isOwnBooking: boolean}>}
  */
 async function loadWaitlist(facilityId, slotId, date) {
-  const [facility, slots] = await Promise.all([
+  const [facility, slots, bookings] = await Promise.all([
     getFacility(facilityId),
     listSlots(facilityId, date, date),
+    listMyBookings(),
   ]);
   const slot = slots.find((item) => String(item.id) === slotId) ?? null;
-  return {facility, slot, slots};
+  const isOwnBooking = bookings.some(
+    (booking) =>
+      booking.stare === 'confirmata' && String(booking.slot.id) === slotId,
+  );
+  return {facility, slot, slots, isOwnBooking};
 }
 
 /**
@@ -55,8 +64,11 @@ export function WaitlistPage() {
 
   const [result, setResult] = useState({query: null});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('');
-  const [entry, setEntry] = useState(null);
+  // Rezultatul înscrierii, împreună cu intervalul pentru care a venit: la
+  // înapoi sau înainte între două intervale nu rămâne cel de dinainte.
+  const [joined, setJoined] = useState({query: null});
+  const entry = joined.query === query ? joined.entry : null;
+  const submitError = joined.query === query ? joined.error : '';
 
   useEffect(() => {
     if (!isValid) {
@@ -74,11 +86,11 @@ export function WaitlistPage() {
 
   async function handleJoin() {
     setIsSubmitting(true);
-    setSubmitError('');
+    setJoined({query: null});
     try {
-      setEntry(await joinWaitlist(Number(slotId)));
+      setJoined({query, entry: await joinWaitlist(Number(slotId))});
     } catch (error) {
-      setSubmitError(error.message);
+      setJoined({query, error: error.message});
     } finally {
       setIsSubmitting(false);
     }
@@ -114,10 +126,11 @@ export function WaitlistPage() {
     );
   }
 
-  const {facility, slot, slots} = result;
+  const {facility, slot, slots, isOwnBooking} = result;
   const now = new Date();
   const day = fromIsoDate(slot.data);
-  const heading = `${facility.nume} · ${weekdayName(day)}, ${formatDayMonth(day)} · ${formatInterval(slot)}`;
+  const dayText = `${weekdayName(day)}, ${formatDayMonth(day)}`;
+  const heading = `${facility.nume} · ${dayText} · ${formatInterval(slot)}`;
   const otherFreeSlots = slots.filter(
     (item) =>
       item.id !== slot.id && item.stare === 'liber' && !hasStarted(item, now),
@@ -148,16 +161,19 @@ export function WaitlistPage() {
 
   // Lista de așteptare are sens doar pentru un interval ocupat, neînceput.
   // Dacă s-a eliberat între timp, se poate rezerva direct.
+  // Pentru propria rezervare nu are rost lista: serverul ar răspunde 409.
   const isFree = slot.stare === 'liber' && !hasStarted(slot, now);
-  const canJoin = slot.stare === 'rezervat' && !hasStarted(slot, now);
+  const canJoin =
+    slot.stare === 'rezervat' && !hasStarted(slot, now) && !isOwnBooking;
+  const bookingPage = `/facilitati/${id}/rezervare`;
 
   return (
     <main className="booking-page">
       <div className="booking-title">
         <h1>
-          {isFree
-            ? 'Intervalul este liber'
-            : 'Intervalul nu mai este disponibil'}
+          {isFree && 'Intervalul este liber'}
+          {isOwnBooking && 'Ai rezervat deja acest interval'}
+          {!isFree && !isOwnBooking && 'Intervalul nu mai este disponibil'}
         </h1>
       </div>
 
@@ -180,7 +196,12 @@ export function WaitlistPage() {
               </p>
             </>
           )}
-          {!isFree && !canJoin && (
+          {isOwnBooking && (
+            <p className="waitlist-text">
+              Intervalul este rezervarea ta. O găsești în „Rezervările mele”.
+            </p>
+          )}
+          {!isFree && !canJoin && !isOwnBooking && (
             <p className="waitlist-text">
               Intervalul a început sau este blocat și nu are listă de așteptare.
             </p>
@@ -193,9 +214,14 @@ export function WaitlistPage() {
           )}
 
           <div className="booking-actions waitlist-actions">
+            {isOwnBooking && (
+              <Link to="/rezervari" className="button button-primary">
+                Vezi rezervările mele
+              </Link>
+            )}
             {isFree && (
               <Link
-                to={`/facilitati/${id}/rezervare/${slot.id}?data=${slot.data}`}
+                to={`${bookingPage}/${slot.id}?data=${slot.data}`}
                 className="button button-primary"
               >
                 Rezervă intervalul
@@ -229,7 +255,7 @@ export function WaitlistPage() {
                 <li key={item.id} className="waitlist-free-item">
                   <span>{formatInterval(item)}</span>
                   <Link
-                    to={`/facilitati/${id}/rezervare/${item.id}?data=${item.data}`}
+                    to={`${bookingPage}/${item.id}?data=${item.data}`}
                     className="button booking-back"
                     aria-label={`Alege intervalul ${formatInterval(item)}`}
                   >

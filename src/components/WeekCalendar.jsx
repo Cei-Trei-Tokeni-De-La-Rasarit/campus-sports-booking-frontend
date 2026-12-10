@@ -75,12 +75,14 @@ function SlotCell({
     // În calendarul obișnuit, un interval ocupat care nu a început duce la
     // pagina listei de așteptare (KAN-139).
     if (!onSelect && !hasStarted(slot, now)) {
+      const page = `/facilitati/${slot.facilitate_id}/lista-asteptare`;
+      const hours = `${formatTime(slot.ora_start)} – ${formatTime(slot.ora_sfarsit)}`;
       return (
         <td className="calendar-cell-busy">
           <Link
-            to={`/facilitati/${slot.facilitate_id}/lista-asteptare/${slot.id}?data=${slot.data}`}
+            to={`${page}/${slot.id}?data=${slot.data}`}
             className="calendar-cell-link"
-            aria-label={`Intră pe lista de așteptare pentru ${formatTime(slot.ora_start)} – ${formatTime(slot.ora_sfarsit)} din ${slot.data}`}
+            aria-label={`Intră pe lista de așteptare pentru ${hours} din ${slot.data}`}
           >
             Ocupat
           </Link>

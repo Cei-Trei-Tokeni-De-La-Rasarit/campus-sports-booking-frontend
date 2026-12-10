@@ -22,6 +22,12 @@ import {hasOffer, offerMinutesLeft} from '../utils/waitlist.js';
 
 // Cât de des se actualizează minutele rămase pentru o ofertă.
 const OFFER_REFRESH_MS = 30_000;
+// Cât de des se recitește lista de așteptare, ca o ofertă nouă să apară fără
+// reîncărcarea paginii.
+const WAITLIST_REFRESH_MS = 60_000;
+// Erorile după care înscrierea s-a schimbat pe server (ofertă expirată,
+// înscriere ștearsă), deci lista trebuie recitită.
+const STALE_ENTRY_STATUSES = [404, 409];
 
 // Eticheta și culoarea fiecărei stări primite de la API.
 const STATUS_BADGES = {
@@ -118,6 +124,9 @@ function WaitlistItem({entry, facility, onLeave, onConfirm}) {
       await action(entry.id);
     } catch (actionError) {
       setError(actionError.message);
+    } finally {
+      // Înscrierea poate rămâne în listă (de exemplu, la limita de 3
+      // rezervări active), deci butoanele trebuie să redevină active.
       setIsBusy(false);
       setIsConfirmingLeave(false);
     }
@@ -505,14 +514,20 @@ function BookingSection({
 }
 
 /**
- * Reîncarcă datele paginii; o eroare înlocuiește pagina cu mesajul ei.
+ * Reîncarcă datele paginii. Dacă pagina avea deja date, la eroare le
+ * păstrează și adaugă un avertisment, ca mesajul de confirmare al acțiunii
+ * reușite să rămână vizibil.
  * @param {function(Object): void} setResult
  */
 async function reload(setResult) {
   try {
     setResult(await loadBookings());
   } catch (error) {
-    setResult({error: error.message});
+    setResult((previous) =>
+      previous && !previous.error
+        ? {...previous, reloadError: error.message}
+        : {error: error.message},
+    );
   }
 }
 
@@ -525,6 +540,8 @@ export function MyBookingsPage() {
   const [result, setResult] = useState(null);
   // Mesajul paginii care a trimis aici (de exemplu, după o reprogramare).
   const [notice, setNotice] = useState(() => location.state?.message ?? null);
+  // Eroarea unei acțiuni pe lista de așteptare după care lista s-a recitit.
+  const [actionError, setActionError] = useState(null);
 
   useEffect(() => {
     let isCurrent = true;
@@ -556,18 +573,66 @@ export function MyBookingsPage() {
   // După ieșirea de pe listă sau preluarea intervalului, pagina se
   // reîncarcă: preluarea mută intervalul în „Rezervări viitoare”. Mesajul
   // apare după reîncărcare, ca să nu se vadă lângă oferta veche.
-  const handleLeave = useCallback(async (entryId) => {
-    await leaveWaitlist(entryId);
+  // La 404 sau 409 (oferta a expirat, înscrierea nu mai există), lista se
+  // recitește și eroarea apare sus, pentru că înscrierea poate dispărea.
+  // Celelalte erori rămân lângă butoane.
+  const runWaitlistAction = useCallback(async (action, successMessage) => {
+    try {
+      await action();
+    } catch (error) {
+      if (!STALE_ENTRY_STATUSES.includes(error.status)) {
+        throw error;
+      }
+      await reload(setResult);
+      setNotice(null);
+      setActionError(error.message);
+      return;
+    }
     await reload(setResult);
-    setNotice('Ai ieșit de pe lista de așteptare.');
+    setActionError(null);
+    setNotice(successMessage);
   }, []);
 
-  const handleConfirmOffer = useCallback(async (entryId) => {
-    await confirmWaitlistOffer(entryId);
-    await reload(setResult);
-    setNotice(
-      'Ai preluat intervalul. Rezervarea apare în „Rezervări viitoare”.',
-    );
+  const handleLeave = useCallback(
+    (entryId) =>
+      runWaitlistAction(
+        () => leaveWaitlist(entryId),
+        'Ai ieșit de pe lista de așteptare.',
+      ),
+    [runWaitlistAction],
+  );
+
+  const handleConfirmOffer = useCallback(
+    (entryId) =>
+      runWaitlistAction(
+        () => confirmWaitlistOffer(entryId),
+        'Ai preluat intervalul. Rezervarea apare în „Rezervări viitoare”.',
+      ),
+    [runWaitlistAction],
+  );
+
+  // Lista de așteptare se recitește periodic și când utilizatorul revine în
+  // tab: oferta pentru un interval eliberat apare fără reîncărcare.
+  useEffect(() => {
+    function refreshWaitlist() {
+      if (document.visibilityState !== 'visible') {
+        return;
+      }
+      listMyWaitlist({quiet: true})
+        .then((waitlist) =>
+          setResult((previous) =>
+            previous && !previous.error ? {...previous, waitlist} : previous,
+          ),
+        )
+        // Recitirea din fundal nu e esențială; lista rămâne cea afișată.
+        .catch(() => {});
+    }
+    const timer = setInterval(refreshWaitlist, WAITLIST_REFRESH_MS);
+    document.addEventListener('visibilitychange', refreshWaitlist);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshWaitlist);
+    };
   }, []);
 
   if (!result) {
@@ -597,7 +662,12 @@ export function MyBookingsPage() {
     .filter((booking) => booking.stare !== 'confirmata')
     .reverse();
 
-  const offers = (result.waitlist ?? []).filter(hasOffer).length;
+  // Doar ofertele încă deschise: una expirată arată deja, mai jos, că
+  // timpul a trecut.
+  const now = new Date();
+  const offers = (result.waitlist ?? []).filter(
+    (entry) => hasOffer(entry) && offerMinutesLeft(entry, now) > 0,
+  ).length;
 
   return (
     <main className="my-bookings-page">
@@ -605,6 +675,16 @@ export function MyBookingsPage() {
       {notice && (
         <p className="alert alert-success" role="status">
           {notice}
+        </p>
+      )}
+      {actionError && (
+        <p className="alert alert-error" role="alert">
+          {actionError}
+        </p>
+      )}
+      {result.reloadError && (
+        <p className="alert alert-warning" role="alert">
+          Lista nu s-a putut reîncărca ({result.reloadError}). Reîncarcă pagina.
         </p>
       )}
       {offers > 0 && (

@@ -4,6 +4,11 @@ import {Link, useLocation} from 'react-router';
 import {cancelBooking, listMyBookings} from '../api/bookingApi.js';
 import {getFacility} from '../api/facilityApi.js';
 import {createFeedback, listMyFeedback} from '../api/feedbackApi.js';
+import {
+  confirmWaitlistOffer,
+  leaveWaitlist,
+  listMyWaitlist,
+} from '../api/waitlistApi.js';
 import {FeedbackForm} from '../components/FeedbackForm.jsx';
 import {
   CANCELLATION_NOTICE_HOURS,
@@ -13,6 +18,10 @@ import {
   fromIsoDate,
   weekdayName,
 } from '../utils/week.js';
+import {hasOffer, offerMinutesLeft} from '../utils/waitlist.js';
+
+// Cât de des se actualizează minutele rămase pentru o ofertă.
+const OFFER_REFRESH_MS = 30_000;
 
 // Eticheta și culoarea fiecărei stări primite de la API.
 const STATUS_BADGES = {
@@ -22,27 +31,217 @@ const STATUS_BADGES = {
 };
 
 /**
- * Încarcă rezervările, numele sălilor lor și recenziile utilizatorului. O
- * rezervare are doar id-ul sălii, așa că cerem o singură dată fiecare sală.
- * Recenziile nu sunt esențiale: dacă nu se pot citi, butonul de recenzie
- * apare ca pentru o sală fără recenzie (serverul păstrează oricum una).
- * @return {Promise<{bookings: Array<Object>, facilities: Map,
- *     reviews: Map}>}
+ * Încarcă rezervările, lista de așteptare, numele sălilor lor și recenziile
+ * utilizatorului. O rezervare sau o înscriere are doar id-ul sălii, așa că
+ * cerem o singură dată fiecare sală. Recenziile nu sunt esențiale: dacă nu se
+ * pot citi, butonul de recenzie apare ca pentru o sală fără recenzie
+ * (serverul păstrează oricum una). Dacă lista de așteptare nu se poate citi,
+ * rezervările se afișează oricum, iar secțiunea listei arată eroarea.
+ * @return {Promise<{bookings: Array<Object>, waitlist: ?Array<Object>,
+ *     facilities: Map, reviews: Map}>}
  */
 async function loadBookings() {
-  const [bookings, reviews] = await Promise.all([
+  const [bookings, waitlist, reviews] = await Promise.all([
     listMyBookings(),
+    listMyWaitlist().catch(() => null),
     listMyFeedback().catch(() => []),
   ]);
   const ids = [
-    ...new Set(bookings.map((booking) => booking.slot.facilitate_id)),
+    ...new Set(
+      [...bookings, ...(waitlist ?? [])].map((item) => item.slot.facilitate_id),
+    ),
   ];
   const facilities = await Promise.all(ids.map((id) => getFacility(id)));
   return {
     bookings,
+    waitlist,
     facilities: new Map(facilities.map((facility) => [facility.id, facility])),
     reviews: new Map(reviews.map((review) => [review.facilitate_id, review])),
   };
+}
+
+/**
+ * Sala, ziua și intervalul unui slot, ca în lista rezervărilor.
+ * @param {Object} props
+ * @param {Object} props.slot
+ * @param {?Object} props.facility
+ */
+function SlotText({slot, facility}) {
+  const day = fromIsoDate(slot.data);
+  return (
+    <span className="my-booking-text">
+      <Link to={`/facilitati/${slot.facilitate_id}/calendar`}>
+        {facility?.nume ?? 'Sală'}
+      </Link>
+      {'  |  '}
+      {weekdayName(day)}, {formatDayMonth(day)}
+      {'  |  '}
+      {formatTime(slot.ora_start)} – {formatTime(slot.ora_sfarsit)}
+    </span>
+  );
+}
+
+/**
+ * O înscriere pe lista de așteptare (KAN-139). Cât așteaptă: locul la rând și
+ * „Ieși de pe listă”, cu confirmare. Când intervalul i se oferă: minutele
+ * rămase și „Preia intervalul”.
+ * @param {Object} props
+ * @param {Object} props.entry
+ * @param {?Object} props.facility
+ * @param {function(number): Promise<void>} props.onLeave
+ * @param {function(number): Promise<void>} props.onConfirm
+ */
+function WaitlistItem({entry, facility, onLeave, onConfirm}) {
+  const [isConfirmingLeave, setIsConfirmingLeave] = useState(false);
+  const [isBusy, setIsBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [now, setNow] = useState(() => new Date());
+  const isOffered = hasOffer(entry);
+
+  // Minutele rămase se recalculează periodic, cât timp oferta e deschisă.
+  useEffect(() => {
+    if (!isOffered) {
+      return undefined;
+    }
+    const timer = setInterval(() => setNow(new Date()), OFFER_REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [isOffered]);
+
+  /**
+   * Rulează acțiunea; la eroare, mesajul serverului rămâne lângă butoane.
+   * @param {function(number): Promise<void>} action
+   */
+  async function run(action) {
+    setIsBusy(true);
+    setError(null);
+    try {
+      await action(entry.id);
+    } catch (actionError) {
+      setError(actionError.message);
+      setIsBusy(false);
+      setIsConfirmingLeave(false);
+    }
+  }
+
+  const minutesLeft = isOffered ? offerMinutesLeft(entry, now) : 0;
+
+  return (
+    <li className="my-booking">
+      <div className="my-booking-row">
+        <SlotText slot={entry.slot} facility={facility} />
+        {isOffered ? (
+          <span className="availability availability-free">
+            Intervalul s-a eliberat
+          </span>
+        ) : (
+          <span className="availability availability-done">
+            Locul {entry.pozitie} pe listă
+          </span>
+        )}
+      </div>
+      {isOffered && (
+        <p className="my-booking-hint">
+          {minutesLeft > 0
+            ? `Mai ai ${minutesLeft} min să preiei intervalul.`
+            : 'Timpul de confirmare a expirat.'}
+        </p>
+      )}
+      {isConfirmingLeave ? (
+        <div className="my-booking-actions">
+          <span className="my-booking-question">Sigur ieși de pe listă?</span>
+          <button
+            type="button"
+            className="button button-danger"
+            disabled={isBusy}
+            onClick={() => run(onLeave)}
+          >
+            {isBusy ? 'Se iese…' : 'Da, ieși'}
+          </button>
+          <button
+            type="button"
+            className="button booking-back"
+            disabled={isBusy}
+            onClick={() => setIsConfirmingLeave(false)}
+          >
+            Renunță
+          </button>
+        </div>
+      ) : (
+        <div className="my-booking-actions">
+          {isOffered && minutesLeft > 0 && (
+            <button
+              type="button"
+              className="button button-primary"
+              disabled={isBusy}
+              onClick={() => run(onConfirm)}
+            >
+              {isBusy ? 'Se preia…' : 'Preia intervalul'}
+            </button>
+          )}
+          <button
+            type="button"
+            className="button booking-back"
+            disabled={isBusy}
+            onClick={() => setIsConfirmingLeave(true)}
+          >
+            Ieși de pe listă
+          </button>
+        </div>
+      )}
+      {error && (
+        <p className="my-booking-error" role="alert">
+          {error}
+        </p>
+      )}
+    </li>
+  );
+}
+
+/**
+ * Secțiunea „Lista de așteptare”: înscrierile, un mesaj când e goală sau
+ * eroarea, dacă lista nu s-a putut citi.
+ * @param {Object} props
+ * @param {?Array<Object>} props.entries Null dacă lista nu s-a putut citi.
+ * @param {Map} props.facilities
+ * @param {function(number): Promise<void>} props.onLeave
+ * @param {function(number): Promise<void>} props.onConfirm
+ */
+function WaitlistSection({entries, facilities, onLeave, onConfirm}) {
+  let content;
+  if (entries === null) {
+    content = (
+      <p className="alert alert-error" role="alert">
+        Lista de așteptare nu s-a putut încărca. Reîncarcă pagina.
+      </p>
+    );
+  } else if (entries.length === 0) {
+    content = (
+      <p className="empty-state">
+        Nu ești pe nicio listă de așteptare. Te poți înscrie din calendar, pe un
+        interval ocupat.
+      </p>
+    );
+  } else {
+    content = (
+      <ul className="my-booking-list">
+        {entries.map((entry) => (
+          <WaitlistItem
+            key={entry.id}
+            entry={entry}
+            facility={facilities.get(entry.slot.facilitate_id)}
+            onLeave={onLeave}
+            onConfirm={onConfirm}
+          />
+        ))}
+      </ul>
+    );
+  }
+  return (
+    <section className="my-bookings-section" aria-label="Lista de așteptare">
+      <h2>Lista de așteptare</h2>
+      {content}
+    </section>
+  );
 }
 
 /**
@@ -243,21 +442,11 @@ function FeedbackActions({booking, initialReview}) {
  *     primește butonul de recenzie: recenzia existentă a sălii sau null.
  */
 function BookingItem({booking, facility, onCancel, feedback}) {
-  const {slot} = booking;
-  const day = fromIsoDate(slot.data);
   const badge = STATUS_BADGES[booking.stare];
   return (
     <li className="my-booking">
       <div className="my-booking-row">
-        <span className="my-booking-text">
-          <Link to={`/facilitati/${slot.facilitate_id}/calendar`}>
-            {facility?.nume ?? 'Sală'}
-          </Link>
-          {'  |  '}
-          {weekdayName(day)}, {formatDayMonth(day)}
-          {'  |  '}
-          {formatTime(slot.ora_start)} – {formatTime(slot.ora_sfarsit)}
-        </span>
+        <SlotText slot={booking.slot} facility={facility} />
         <span className={`availability ${badge.className}`}>{badge.label}</span>
       </div>
       {onCancel && <BookingActions booking={booking} onCancel={onCancel} />}
@@ -315,7 +504,22 @@ function BookingSection({
   );
 }
 
-/** Pagina „Rezervările mele”: rezervările viitoare și istoricul. */
+/**
+ * Reîncarcă datele paginii; o eroare înlocuiește pagina cu mesajul ei.
+ * @param {function(Object): void} setResult
+ */
+async function reload(setResult) {
+  try {
+    setResult(await loadBookings());
+  } catch (error) {
+    setResult({error: error.message});
+  }
+}
+
+/**
+ * Pagina „Rezervările mele”: rezervările viitoare, lista de așteptare și
+ * istoricul.
+ */
 export function MyBookingsPage() {
   const location = useLocation();
   const [result, setResult] = useState(null);
@@ -346,11 +550,24 @@ export function MyBookingsPage() {
       }
       setNotice('Rezervarea fusese deja anulată.');
     }
-    try {
-      setResult(await loadBookings());
-    } catch (error) {
-      setResult({error: error.message});
-    }
+    await reload(setResult);
+  }, []);
+
+  // După ieșirea de pe listă sau preluarea intervalului, pagina se
+  // reîncarcă: preluarea mută intervalul în „Rezervări viitoare”. Mesajul
+  // apare după reîncărcare, ca să nu se vadă lângă oferta veche.
+  const handleLeave = useCallback(async (entryId) => {
+    await leaveWaitlist(entryId);
+    await reload(setResult);
+    setNotice('Ai ieșit de pe lista de așteptare.');
+  }, []);
+
+  const handleConfirmOffer = useCallback(async (entryId) => {
+    await confirmWaitlistOffer(entryId);
+    await reload(setResult);
+    setNotice(
+      'Ai preluat intervalul. Rezervarea apare în „Rezervări viitoare”.',
+    );
   }, []);
 
   if (!result) {
@@ -380,12 +597,20 @@ export function MyBookingsPage() {
     .filter((booking) => booking.stare !== 'confirmata')
     .reverse();
 
+  const offers = (result.waitlist ?? []).filter(hasOffer).length;
+
   return (
     <main className="my-bookings-page">
       <h1>Rezervările mele</h1>
       {notice && (
         <p className="alert alert-success" role="status">
           {notice}
+        </p>
+      )}
+      {offers > 0 && (
+        <p className="alert alert-info" role="status">
+          Un interval de pe lista ta de așteptare s-a eliberat. Preia-l din
+          secțiunea „Lista de așteptare” înainte să expire oferta.
         </p>
       )}
       <BookingSection
@@ -399,6 +624,12 @@ export function MyBookingsPage() {
             <Link to="/catalog">Alege o sală din catalog</Link>.
           </>
         }
+      />
+      <WaitlistSection
+        entries={result.waitlist}
+        facilities={result.facilities}
+        onLeave={handleLeave}
+        onConfirm={handleConfirmOffer}
       />
       <BookingSection
         title="Istoric rezervări"

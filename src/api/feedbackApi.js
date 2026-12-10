@@ -40,3 +40,11 @@ export async function replyToFeedback(feedbackId, reply) {
     body: JSON.stringify({raspuns_manager: reply}),
   });
 }
+
+/**
+ * Întoarce recenziile utilizatorului autentificat, câte una per sală.
+ * @return {Promise<Array<Object>>}
+ */
+export async function listMyFeedback() {
+  return request('/feedback/mele');
+}

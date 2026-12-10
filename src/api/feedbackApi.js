@@ -2,8 +2,10 @@
 import {request} from './request.js';
 
 /**
- * Trimite o recenzie pentru o sală și o întoarce. Serverul răspunde 400 dacă
- * utilizatorul nu are nicio rezervare finalizată la acea sală.
+ * Trimite recenzia pentru o sală și o întoarce. Fiecare utilizator are o
+ * singură recenzie per sală: dacă are deja una, serverul o înlocuiește.
+ * Serverul răspunde 400 dacă utilizatorul nu are nicio rezervare finalizată
+ * la acea sală.
  * @param {{facilitate_id: number, nota: number, comentariu: (string|undefined)}}
  *     feedback
  * @return {Promise<Object>}
@@ -23,4 +25,12 @@ export async function createFeedback(feedback) {
  */
 export async function listFacilityFeedback(facilityId) {
   return request(`/facilitati/${encodeURIComponent(facilityId)}/feedback`);
+}
+
+/**
+ * Întoarce recenziile utilizatorului autentificat, câte una per sală.
+ * @return {Promise<Array<Object>>}
+ */
+export async function listMyFeedback() {
+  return request('/feedback/mele');
 }

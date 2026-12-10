@@ -3,7 +3,7 @@ import {Link, useLocation} from 'react-router';
 
 import {cancelBooking, listMyBookings} from '../api/bookingApi.js';
 import {getFacility} from '../api/facilityApi.js';
-import {createFeedback} from '../api/feedbackApi.js';
+import {createFeedback, listMyFeedback} from '../api/feedbackApi.js';
 import {FeedbackForm} from '../components/FeedbackForm.jsx';
 import {
   CANCELLATION_NOTICE_HOURS,
@@ -22,12 +22,18 @@ const STATUS_BADGES = {
 };
 
 /**
- * Încarcă rezervările și numele sălilor lor. O rezervare are doar id-ul
- * sălii, așa că cerem o singură dată fiecare sală.
- * @return {Promise<{bookings: Array<Object>, facilities: Map}>}
+ * Încarcă rezervările, numele sălilor lor și recenziile utilizatorului. O
+ * rezervare are doar id-ul sălii, așa că cerem o singură dată fiecare sală.
+ * Recenziile nu sunt esențiale: dacă nu se pot citi, butonul de recenzie
+ * apare ca pentru o sală fără recenzie (serverul păstrează oricum una).
+ * @return {Promise<{bookings: Array<Object>, facilities: Map,
+ *     reviews: Map}>}
  */
 async function loadBookings() {
-  const bookings = await listMyBookings();
+  const [bookings, reviews] = await Promise.all([
+    listMyBookings(),
+    listMyFeedback().catch(() => []),
+  ]);
   const ids = [
     ...new Set(bookings.map((booking) => booking.slot.facilitate_id)),
   ];
@@ -35,7 +41,27 @@ async function loadBookings() {
   return {
     bookings,
     facilities: new Map(facilities.map((facility) => [facility.id, facility])),
+    reviews: new Map(reviews.map((review) => [review.facilitate_id, review])),
   };
+}
+
+/**
+ * Rezervările care primesc butonul de recenzie: cea mai recentă rezervare
+ * finalizată la fiecare sală, ca o sală să apară o singură dată.
+ * @param {Array<Object>} history Istoricul, cele mai noi primele.
+ * @return {Set<number>} Id-urile rezervărilor.
+ */
+function reviewableBookings(history) {
+  const seenFacilities = new Set();
+  const ids = new Set();
+  for (const booking of history) {
+    const facilityId = booking.slot.facilitate_id;
+    if (booking.stare === 'finalizata' && !seenFacilities.has(facilityId)) {
+      seenFacilities.add(facilityId);
+      ids.add(booking.id);
+    }
+  }
+  return ids;
 }
 
 /**
@@ -122,26 +148,34 @@ function BookingActions({booking, onCancel}) {
 }
 
 /**
- * Recenzia pentru o rezervare finalizată (KAN-66): butonul „Lasă o recenzie”
- * deschide formularul; după trimitere rămâne un mesaj de mulțumire.
+ * Recenzia pentru sala unei rezervări finalizate (KAN-66). Utilizatorul are
+ * o singură recenzie per sală: fără recenzie, butonul e „Lasă o recenzie”;
+ * cu recenzie, „Modifică recenzia” deschide formularul cu valorile ei.
  * @param {Object} props
  * @param {Object} props.booking
+ * @param {?Object} props.initialReview Recenzia existentă pentru sală.
  */
-function FeedbackActions({booking}) {
+function FeedbackActions({booking, initialReview}) {
+  const [review, setReview] = useState(initialReview);
   const [isOpen, setIsOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [isSent, setIsSent] = useState(false);
+  const [message, setMessage] = useState(null);
   const [error, setError] = useState(null);
 
   async function handleSubmit(data) {
     setIsSaving(true);
     setError(null);
     try {
-      await createFeedback({
+      const saved = await createFeedback({
         facilitate_id: booking.slot.facilitate_id,
         ...data,
       });
-      setIsSent(true);
+      setMessage(
+        review
+          ? 'Recenzia a fost actualizată.'
+          : 'Mulțumim pentru recenzie! Apare acum pe pagina sălii.',
+      );
+      setReview(saved);
       setIsOpen(false);
     } catch (submitError) {
       setError(submitError.message);
@@ -150,32 +184,43 @@ function FeedbackActions({booking}) {
     }
   }
 
-  if (isSent) {
-    return (
-      <p className="my-booking-hint" role="status">
-        Mulțumim pentru recenzie! Apare acum pe pagina sălii.
-      </p>
-    );
-  }
   return (
     <>
       {isOpen ? (
         <FeedbackForm
           idPrefix={`feedback-${booking.id}`}
+          review={review}
           isSaving={isSaving}
           onSubmit={handleSubmit}
           onCancel={() => setIsOpen(false)}
         />
       ) : (
         <div className="my-booking-actions">
+          {review && (
+            <span
+              className="my-booking-hint"
+              aria-label={`Recenzia ta: nota ${review.nota} din 5`}
+            >
+              Recenzia ta: {'★'.repeat(review.nota)}
+              {'☆'.repeat(5 - review.nota)}
+            </span>
+          )}
           <button
             type="button"
             className="button button-secondary"
-            onClick={() => setIsOpen(true)}
+            onClick={() => {
+              setMessage(null);
+              setIsOpen(true);
+            }}
           >
-            Lasă o recenzie
+            {review ? 'Modifică recenzia' : 'Lasă o recenzie'}
           </button>
         </div>
+      )}
+      {message && (
+        <p className="my-booking-hint" role="status">
+          {message}
+        </p>
       )}
       {error && (
         <p className="my-booking-error" role="alert">
@@ -189,13 +234,15 @@ function FeedbackActions({booking}) {
 /**
  * O rezervare din listă: sala, ziua, intervalul și starea; rezervările
  * viitoare au și butoanele de reprogramare și anulare, iar cele finalizate
- * butonul de recenzie.
+ * (cea mai recentă la fiecare sală) butonul de recenzie.
  * @param {Object} props
  * @param {Object} props.booking
  * @param {?Object} props.facility
  * @param {?function(number): Promise<void>} props.onCancel
+ * @param {?{review: ?Object}} props.feedback Doar pentru rezervarea care
+ *     primește butonul de recenzie: recenzia existentă a sălii sau null.
  */
-function BookingItem({booking, facility, onCancel}) {
+function BookingItem({booking, facility, onCancel, feedback}) {
   const {slot} = booking;
   const day = fromIsoDate(slot.data);
   const badge = STATUS_BADGES[booking.stare];
@@ -214,7 +261,9 @@ function BookingItem({booking, facility, onCancel}) {
         <span className={`availability ${badge.className}`}>{badge.label}</span>
       </div>
       {onCancel && <BookingActions booking={booking} onCancel={onCancel} />}
-      {booking.stare === 'finalizata' && <FeedbackActions booking={booking} />}
+      {feedback && (
+        <FeedbackActions booking={booking} initialReview={feedback.review} />
+      )}
     </li>
   );
 }
@@ -228,8 +277,18 @@ function BookingItem({booking, facility, onCancel}) {
  * @param {React.ReactNode} props.empty
  * @param {?function(number): Promise<void>} props.onCancel Doar pentru
  *     rezervările care se pot anula.
+ * @param {?Set<number>} props.reviewable Rezervările cu butonul de recenzie.
+ * @param {?Map} props.reviews Recenziile utilizatorului, după id-ul sălii.
  */
-function BookingSection({title, bookings, facilities, empty, onCancel}) {
+function BookingSection({
+  title,
+  bookings,
+  facilities,
+  empty,
+  onCancel,
+  reviewable,
+  reviews,
+}) {
   return (
     <section className="my-bookings-section" aria-label={title}>
       <h2>{title}</h2>
@@ -243,6 +302,11 @@ function BookingSection({title, bookings, facilities, empty, onCancel}) {
               booking={booking}
               facility={facilities.get(booking.slot.facilitate_id)}
               onCancel={onCancel}
+              feedback={
+                reviewable?.has(booking.id)
+                  ? {review: reviews.get(booking.slot.facilitate_id) ?? null}
+                  : null
+              }
             />
           ))}
         </ul>
@@ -340,6 +404,8 @@ export function MyBookingsPage() {
         title="Istoric rezervări"
         bookings={history}
         facilities={result.facilities}
+        reviewable={reviewableBookings(history)}
+        reviews={result.reviews}
         empty="Nu ai încă rezervări încheiate sau anulate."
       />
     </main>

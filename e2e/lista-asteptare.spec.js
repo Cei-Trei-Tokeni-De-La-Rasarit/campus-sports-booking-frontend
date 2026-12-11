@@ -108,7 +108,18 @@ test('studentul preia intervalul eliberat de pe lista de așteptare', async ({
   ).toBeVisible();
   await expect(entry).toContainText('Intervalul s-a eliberat');
   await expect(entry).toContainText(/Mai ai (30|29) min/);
-  await entry.getByRole('button', {name: 'Preia intervalul'}).click();
+
+  // Ca la o rezervare obișnuită, preluarea cere acceptarea regulamentului.
+  const takeOver = entry.getByRole('button', {name: 'Preia intervalul'});
+  await expect(takeOver).toBeDisabled();
+  await entry.getByText('Regulamentul sălii', {exact: true}).click();
+  await expect(entry.locator('.booking-rules')).toBeVisible();
+  await entry
+    .getByRole('checkbox', {
+      name: 'Am citit și sunt de acord cu regulamentul sălii',
+    })
+    .check();
+  await takeOver.click();
 
   await expect(page.getByRole('status')).toContainText(
     'Ai preluat intervalul.',

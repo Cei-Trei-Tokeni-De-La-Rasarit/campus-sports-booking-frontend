@@ -1,7 +1,11 @@
 import {useEffect, useState} from 'react';
 
 import {getCurrentUser} from '../api/authApi.js';
-import {listFacilityFeedback, replyToFeedback} from '../api/feedbackApi.js';
+import {
+  listAppFeedback,
+  listFacilityFeedback,
+  replyToFeedback,
+} from '../api/feedbackApi.js';
 import {listAllFacilities} from '../api/facilityApi.js';
 import {formatRating, ReviewItem} from '../components/FacilityReviews.jsx';
 import {ReplyForm} from '../components/ReplyForm.jsx';
@@ -10,7 +14,9 @@ import {ReplyForm} from '../components/ReplyForm.jsx';
  * Încarcă sălile utilizatorului și recenziile lor. Managerul vede doar
  * sălile alocate lui; administratorul le vede pe toate. Sălile alocate se
  * recitesc de la server, ca o alocare făcută între timp să apară imediat.
- * @return {Promise<Array<{facility: Object, feedback: Object}>>}
+ * Administratorul primește și părerile despre aplicație (KAN-148).
+ * @return {Promise<{items: Array<{facility: Object, feedback: Object}>,
+ *     appFeedback: ?Object}>}
  */
 async function loadFeedback() {
   const [user, allFacilities] = await Promise.all([
@@ -22,13 +28,19 @@ async function loadFeedback() {
     const assigned = new Set(user.facilitati_alocate);
     facilities = facilities.filter((facility) => assigned.has(facility.id));
   }
-  const feedback = await Promise.all(
-    facilities.map((facility) => listFacilityFeedback(facility.id)),
-  );
-  return facilities.map((facility, index) => ({
-    facility,
-    feedback: feedback[index],
-  }));
+  const [feedback, appFeedback] = await Promise.all([
+    Promise.all(
+      facilities.map((facility) => listFacilityFeedback(facility.id)),
+    ),
+    user.rol === 'administrator' ? listAppFeedback() : null,
+  ]);
+  return {
+    items: facilities.map((facility, index) => ({
+      facility,
+      feedback: feedback[index],
+    })),
+    appFeedback,
+  };
 }
 
 /**
@@ -85,6 +97,36 @@ function ReviewWithReply({review, onReplied}) {
   );
 }
 
+/**
+ * Secțiunea „Despre aplicație”: părerile anonime și nota medie (KAN-148).
+ * @param {Object} props
+ * @param {{nota_medie: ?number, pareri: Array<Object>}} props.appFeedback
+ */
+function AppFeedbackSection({appFeedback}) {
+  const opinions = appFeedback.pareri;
+  return (
+    <section className="my-bookings-section" aria-label="Despre aplicație">
+      <h2>Despre aplicație</h2>
+      {opinions.length === 0 ? (
+        <p className="empty-state">Nu există încă păreri despre aplicație.</p>
+      ) : (
+        <>
+          <p className="review-average">
+            Nota medie: <strong>{formatRating(appFeedback.nota_medie)}</strong>{' '}
+            / 5 ({opinions.length} {opinions.length === 1 ? 'părere' : 'păreri'}
+            )
+          </p>
+          <ul className="review-list">
+            {opinions.map((opinion) => (
+              <ReviewItem key={opinion.id} review={opinion} />
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
+
 /** Pagina „Feedback primit”: recenziile sălilor managerului (KAN-67). */
 export function FeedbackReceivedPage() {
   const [result, setResult] = useState(null);
@@ -93,7 +135,7 @@ export function FeedbackReceivedPage() {
   useEffect(() => {
     let isCurrent = true;
     loadFeedback()
-      .then((items) => isCurrent && setResult({items}))
+      .then((data) => isCurrent && setResult(data))
       .catch((error) => isCurrent && setResult({error: error.message}));
     return () => {
       isCurrent = false;
@@ -104,6 +146,7 @@ export function FeedbackReceivedPage() {
   function handleReplied(saved) {
     setMessage('Răspunsul a fost salvat și apare pe pagina sălii.');
     setResult((current) => ({
+      ...current,
       items: current.items.map((item) => ({
         ...item,
         feedback: {
@@ -125,10 +168,10 @@ export function FeedbackReceivedPage() {
         {result.error}
       </p>
     );
-  } else if (result.items.length === 0) {
+  } else if (result.items.length === 0 && !result.appFeedback) {
     content = <p className="empty-state">Nu ai încă săli alocate.</p>;
   } else {
-    content = result.items.map(({facility, feedback}) => (
+    const facilitySections = result.items.map(({facility, feedback}) => (
       <section
         key={facility.id}
         className="my-bookings-section"
@@ -157,6 +200,14 @@ export function FeedbackReceivedPage() {
         )}
       </section>
     ));
+    content = (
+      <>
+        {result.appFeedback && (
+          <AppFeedbackSection appFeedback={result.appFeedback} />
+        )}
+        {facilitySections}
+      </>
+    );
   }
 
   return (

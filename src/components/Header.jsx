@@ -89,6 +89,11 @@ export function Header() {
             Utilizatori
           </NavLink>
         )}
+        {user && (
+          <NavLink to="/feedback-aplicatie" className="header-link">
+            Părerea ta
+          </NavLink>
+        )}
       </nav>
 
       <div className="header-account">

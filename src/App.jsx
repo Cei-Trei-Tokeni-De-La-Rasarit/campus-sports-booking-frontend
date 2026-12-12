@@ -2,6 +2,7 @@ import {Navigate, Route, Routes} from 'react-router';
 
 import {RequireAuth} from './auth/RequireAuth.jsx';
 import {Header} from './components/Header.jsx';
+import {AppFeedbackPage} from './pages/AppFeedbackPage.jsx';
 import {BookingPage} from './pages/BookingPage.jsx';
 import {CalendarPage} from './pages/CalendarPage.jsx';
 import {CatalogPage} from './pages/CatalogPage.jsx';
@@ -49,6 +50,14 @@ export function App() {
           element={
             <RequireAuth>
               <ReschedulePage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/feedback-aplicatie"
+          element={
+            <RequireAuth>
+              <AppFeedbackPage />
             </RequireAuth>
           }
         />

@@ -5,6 +5,7 @@ import {createBooking} from '../api/bookingApi.js';
 import {getFacility, getRegulation, listSlots} from '../api/facilityApi.js';
 import {
   CANCELLATION_NOTICE_HOURS,
+  canBeCancelled,
   formatDayMonth,
   formatTime,
   fromIsoDate,
@@ -197,10 +198,16 @@ export function BookingPage() {
               ? 'Butonul „Confirmă rezervarea” devine activ doar după bifarea regulamentului.'
               : 'Acest interval nu mai poate fi rezervat.'}
           </p>
-          {isBookable && (
+          {isBookable && canBeCancelled(slot, new Date()) && (
             <p className="booking-hint">
               Poți anula rezervarea până cu {CANCELLATION_NOTICE_HOURS} de ore
               înainte de începutul intervalului, din „Rezervările mele”.
+            </p>
+          )}
+          {isBookable && !canBeCancelled(slot, new Date()) && (
+            <p className="alert alert-warning booking-late">
+              Intervalul începe în mai puțin de {CANCELLATION_NOTICE_HOURS} de
+              ore: după confirmare nu mai poate fi anulat sau reprogramat.
             </p>
           )}
         </div>

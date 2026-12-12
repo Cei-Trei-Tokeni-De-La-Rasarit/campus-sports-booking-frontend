@@ -149,6 +149,11 @@
   gap: 16px;
 }
 
+/* Descrierea ocupă toată lățimea formularului. */
+.facility-form-description {
+  grid-column: 1 / -1;
+}
+
 .field {
   display: flex;
   flex-direction: column;
@@ -649,6 +654,19 @@
   color: var(--color-text-muted);
 }
 
+/* Descrierea sălii: cel mult 3 rânduri, ca lista să rămână scurtă pe telefon.
+   Descrierea întreagă apare în calendarul sălii. */
+.catalog-card-description {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
 .catalog-card-button {
   display: block;
   padding: 11px 20px;
@@ -696,6 +714,15 @@
 .calendar-title h1 {
   margin: 0 0 6px;
   font-size: 28px;
+}
+
+.calendar-description {
+  max-width: 72ch;
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  /* Păstrează rândurile noi scrise de manager. */
+  white-space: pre-line;
 }
 
 .calendar-schedule {

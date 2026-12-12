@@ -71,6 +71,9 @@ export function CalendarPage() {
           {isFacilityLoading ? '' : `${facility.data.nume} – `}Calendar
           disponibilitate
         </h1>
+        {!isFacilityLoading && facility.data.descriere && (
+          <p className="calendar-description">{facility.data.descriere}</p>
+        )}
         {schedule.id === id && schedule.data && (
           <p className="calendar-schedule">
             Program: {describeSchedule(schedule.data)}

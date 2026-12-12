@@ -25,6 +25,34 @@ const EMPTY_FACILITY = {
 // Lungimea maximă a descrierii, ca în API (KAN-145).
 const MAX_DESCRIPTION_LENGTH = 1000;
 
+// Capacitatea maximă a unei săli, ca în API.
+const MAX_CAPACITY = 1000;
+
+/**
+ * Mesajele de eroare pentru câmpurile greșite (aceleași reguli ca în backend).
+ * Un text format doar din spații e considerat gol.
+ * @param {Object} values Valorile din formular.
+ * @return {Object} Câte un mesaj pentru fiecare câmp greșit.
+ */
+function validateFacility(values) {
+  const errors = {};
+  if (!values.nume.trim()) {
+    errors.nume = 'Completează numele sălii.';
+  }
+  if (!values.sport.trim()) {
+    errors.sport = 'Completează sportul.';
+  }
+  if (!values.locatie.trim()) {
+    errors.locatie = 'Completează locația.';
+  }
+  // Câmpul gol devine 0, deci e respins și el.
+  const capacity = Number(values.capacitate);
+  if (!Number.isInteger(capacity) || capacity < 1 || capacity > MAX_CAPACITY) {
+    errors.capacitate = `Capacitatea e un număr întreg între 1 și ${MAX_CAPACITY}.`;
+  }
+  return errors;
+}
+
 /**
  * Formularul de adăugare și de editare a unei facilități, cu programul ei
  * pe zile.
@@ -53,6 +81,7 @@ export function FacilityForm({
   const [scheduleValues, setScheduleValues] = useState(() =>
     toFormSchedule(schedule),
   );
+  const [errors, setErrors] = useState({});
   const [scheduleErrors, setScheduleErrors] = useState({});
 
   function handleChange(event) {
@@ -62,6 +91,7 @@ export function FacilityForm({
 
   function handleSubmit(event) {
     event.preventDefault();
+    const newErrors = validateFacility(values);
     const newScheduleErrors = {};
     for (const day of scheduleValues.days) {
       const error = validateScheduleDay(day, scheduleValues.slotMinutes);
@@ -69,8 +99,9 @@ export function FacilityForm({
         newScheduleErrors[day.weekday] = error;
       }
     }
+    setErrors(newErrors);
     setScheduleErrors(newScheduleErrors);
-    if (Object.keys(newScheduleErrors).length > 0) {
+    if (Object.keys({...newErrors, ...newScheduleErrors}).length > 0) {
       return;
     }
     onSubmit(
@@ -88,7 +119,7 @@ export function FacilityForm({
   }
 
   return (
-    <form className="card facility-form" onSubmit={handleSubmit}>
+    <form className="card facility-form" onSubmit={handleSubmit} noValidate>
       <h2>{facility ? 'Editează facilitatea' : 'Adaugă o facilitate'}</h2>
 
       <div className="form-grid">
@@ -100,8 +131,10 @@ export function FacilityForm({
             onChange={handleChange}
             maxLength={100}
             placeholder="Sala de sport A"
+            aria-invalid={Boolean(errors.nume)}
             required
           />
+          {errors.nume && <span className="field-error">{errors.nume}</span>}
         </label>
         <label className="field">
           Sport
@@ -111,8 +144,10 @@ export function FacilityForm({
             onChange={handleChange}
             maxLength={50}
             placeholder="Baschet"
+            aria-invalid={Boolean(errors.sport)}
             required
           />
+          {errors.sport && <span className="field-error">{errors.sport}</span>}
         </label>
         <label className="field">
           Locație
@@ -122,8 +157,12 @@ export function FacilityForm({
             onChange={handleChange}
             maxLength={150}
             placeholder="Corp B, parter"
+            aria-invalid={Boolean(errors.locatie)}
             required
           />
+          {errors.locatie && (
+            <span className="field-error">{errors.locatie}</span>
+          )}
         </label>
         <label className="field">
           Capacitate
@@ -131,11 +170,16 @@ export function FacilityForm({
             name="capacitate"
             type="number"
             min={1}
+            max={MAX_CAPACITY}
             value={values.capacitate}
             onChange={handleChange}
             placeholder="20"
+            aria-invalid={Boolean(errors.capacitate)}
             required
           />
+          {errors.capacitate && (
+            <span className="field-error">{errors.capacitate}</span>
+          )}
         </label>
         <label className="field">
           Status

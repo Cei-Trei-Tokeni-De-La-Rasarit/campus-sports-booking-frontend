@@ -48,3 +48,41 @@ export async function replyToFeedback(feedbackId, reply) {
 export async function listMyFeedback() {
   return request('/feedback/mele');
 }
+
+/**
+ * Trimite părerea despre aplicație și o întoarce (KAN-148). Fiecare
+ * utilizator are o singură părere: dacă are deja una, serverul o înlocuiește.
+ * @param {{nota: number, comentariu: (string|undefined)}} opinion
+ * @return {Promise<Object>}
+ */
+export async function sendAppFeedback(opinion) {
+  return request('/feedback/aplicatie', {
+    method: 'POST',
+    body: JSON.stringify(opinion),
+  });
+}
+
+/**
+ * Întoarce părerea utilizatorului despre aplicație sau null dacă nu a
+ * trimis încă una (serverul răspunde 404).
+ * @return {Promise<?Object>}
+ */
+export async function getMyAppFeedback() {
+  try {
+    return await request('/feedback/aplicatie/mea');
+  } catch (error) {
+    if (error.status === 404) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Întoarce părerile despre aplicație, fără autor, și nota medie:
+ * {nota_medie: ?number, pareri: Array<Object>}. Doar pentru administrator.
+ * @return {Promise<Object>}
+ */
+export async function listAppFeedback() {
+  return request('/feedback/aplicatie');
+}

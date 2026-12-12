@@ -107,7 +107,9 @@ export function MaintenanceForm({
           <p>
             {confirmation.count === 0
               ? 'Clienții nu vor mai putea rezerva în această perioadă.'
-              : 'Clienții afectați vor fi notificați automat.'}
+              : 'Clienții afectați vor fi notificați automat. Rezervările ' +
+                'anulate nu se refac, chiar dacă deblochezi intervalul mai ' +
+                'târziu.'}
           </p>
         </div>
       )}

@@ -72,6 +72,12 @@ test('studentul mută rezervarea pe alt interval din aceeași sală', async ({
   );
   await expect(upcomingBooking(page)).toContainText('18:00 – 20:00');
   await expect(upcomingBooking(page)).not.toContainText('16:00 – 18:00');
+
+  // Notificarea are titlul ei, nu cel generic (KAN-142).
+  await page.getByRole('link', {name: /^Notificări/}).click();
+  await expect(
+    page.getByRole('main').getByRole('listitem').first(),
+  ).toContainText('Rezervare reprogramată');
 });
 
 test('dacă intervalul ales e luat între timp, apare eroarea serverului', async ({

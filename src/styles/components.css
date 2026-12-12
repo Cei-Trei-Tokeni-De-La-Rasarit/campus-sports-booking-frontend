@@ -956,6 +956,31 @@
 }
 
 /* Notificările (ecranul 3-notificari din Figma) */
+.notifications-email {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 960px;
+}
+
+.notifications-email-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.notifications-email-option input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+}
+
+.notifications-email .alert {
+  margin: 0;
+}
+
 .notifications-page {
   display: flex;
   flex-direction: column;

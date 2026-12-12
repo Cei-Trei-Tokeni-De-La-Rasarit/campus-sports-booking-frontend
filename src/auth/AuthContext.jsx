@@ -88,9 +88,22 @@ export function AuthProvider({children}) {
     setUser(null);
   }
 
+  // Profilul primit după o modificare (de ex. notificările pe email).
+  function updateUser(updated) {
+    setUser(updated);
+  }
+
   return (
     <AuthContext.Provider
-      value={{user, isChecking, sessionExpired, signIn, signUp, signOut}}
+      value={{
+        user,
+        isChecking,
+        sessionExpired,
+        signIn,
+        signUp,
+        signOut,
+        updateUser,
+      }}
     >
       {children}
     </AuthContext.Provider>
@@ -101,7 +114,8 @@ export function AuthProvider({children}) {
  * Utilizatorul autentificat (sau null) și funcțiile pentru cont.
  * @return {{user: ?Object, isChecking: boolean, sessionExpired: boolean,
  *     signIn: function(string, string): Promise<void>,
- *     signUp: function(Object): Promise<void>, signOut: function(): void}}
+ *     signUp: function(Object): Promise<void>, signOut: function(): void,
+ *     updateUser: function(Object): void}}
  */
 export function useAuth() {
   return useContext(AuthContext);

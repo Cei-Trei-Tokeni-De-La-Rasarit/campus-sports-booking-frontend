@@ -24,6 +24,11 @@ test('fără parola de acces, se vede doar pagina de acces', async ({page}) => {
 
   await expect(page).toHaveURL(`${ONLINE_URL}/acces`);
   await expect(page.getByLabel('Parola de acces')).toBeVisible();
+  // Stilul paginii trece de CSP (amprenta lui e corectă): butonul e albastru.
+  await expect(page.getByRole('button', {name: 'Intră'})).toHaveCSS(
+    'background-color',
+    'rgb(31, 58, 104)',
+  );
   await expect(page.getByText('Catalog facilități')).toHaveCount(0);
 
   const api = await page.request.get(`${ONLINE_URL}/api/facilitati`);

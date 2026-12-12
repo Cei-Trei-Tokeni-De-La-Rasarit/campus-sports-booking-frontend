@@ -19,7 +19,7 @@ const WEEK_DAYS = 7;
  * @return {{days: Array<Date>, slots: Array<Object>, isLoading: boolean,
  *     error: ?string, refreshError: ?string, updatedAt: ?Date,
  *     previousWeek: function(): void, nextWeek: function(): void,
- *     reload: function(): void}}
+ *     showWeekOf: function(Date): void, reload: function(): void}}
  */
 export function useWeekSlots(facilityId, firstDay = new Date(), refreshMs = 0) {
   const [weekStart, setWeekStart] = useState(() => startOfWeek(firstDay));
@@ -113,6 +113,8 @@ export function useWeekSlots(facilityId, firstDay = new Date(), refreshMs = 0) {
     updatedAt: isLoading ? null : (result.updatedAt ?? null),
     previousWeek: () => setWeekStart(addDays(weekStart, -WEEK_DAYS)),
     nextWeek: () => setWeekStart(addDays(weekStart, WEEK_DAYS)),
+    // Vederea pe zi (KAN-147): încarcă săptămâna în care cade ziua aleasă.
+    showWeekOf: (day) => setWeekStart(startOfWeek(day)),
     reload: () => setVersion((current) => current + 1),
   };
 }

@@ -758,6 +758,38 @@
   gap: 8px;
 }
 
+/* Comutatorul „Săptămână / Zi” și navigarea (KAN-147). */
+.calendar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.calendar-view-switch {
+  display: flex;
+  gap: 4px;
+}
+
+.calendar-view-switch [aria-pressed='true'] {
+  color: var(--color-surface);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+/* Vederea pe zi: o singură coloană, care încape și pe telefon. */
+.calendar-day-view .calendar-table {
+  min-width: 0;
+}
+
+.calendar-day-view .calendar-time-column,
+.calendar-day-view .calendar-table tbody th {
+  width: 120px;
+}
+
+.calendar-day-view .calendar-table td {
+  height: 64px;
+}
+
 .calendar-legend {
   display: flex;
   flex-wrap: wrap;

@@ -732,6 +732,13 @@
   color: var(--color-text-muted);
 }
 
+/* Ora ultimei actualizări automate a calendarului (KAN-146). */
+.calendar-updated {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
 .calendar-subtitle {
   display: flex;
   flex-wrap: wrap;

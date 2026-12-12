@@ -18,8 +18,12 @@ const EMPTY_FACILITY = {
   sport: '',
   locatie: '',
   capacitate: '',
+  descriere: '',
   status: 'activa',
 };
+
+// Lungimea maximă a descrierii, ca în API (KAN-145).
+const MAX_DESCRIPTION_LENGTH = 1000;
 
 /**
  * Formularul de adăugare și de editare a unei facilități, cu programul ei
@@ -40,8 +44,11 @@ export function FacilityForm({
   onSubmit,
   onCancel,
 }) {
+  // Descrierea poate lipsi în API (null); în câmpul de text devine ''.
   const [values, setValues] = useState(() =>
-    facility ? {...facility} : EMPTY_FACILITY,
+    facility
+      ? {...facility, descriere: facility.descriere ?? ''}
+      : EMPTY_FACILITY,
   );
   const [scheduleValues, setScheduleValues] = useState(() =>
     toFormSchedule(schedule),
@@ -72,6 +79,8 @@ export function FacilityForm({
         sport: values.sport.trim(),
         locatie: values.locatie.trim(),
         capacitate: Number(values.capacitate),
+        // O descriere goală se trimite ca null (sala nu are descriere).
+        descriere: values.descriere.trim() || null,
         status: values.status,
       },
       toApiSchedule(scheduleValues),
@@ -137,6 +146,17 @@ export function FacilityForm({
               </option>
             ))}
           </select>
+        </label>
+        <label className="field facility-form-description">
+          Descriere (opțional)
+          <textarea
+            name="descriere"
+            rows={4}
+            value={values.descriere}
+            onChange={handleChange}
+            maxLength={MAX_DESCRIPTION_LENGTH}
+            placeholder="Teren acoperit, cu iluminat pentru seară."
+          />
         </label>
       </div>
 

@@ -4,7 +4,7 @@ import {describeSchedule} from '../utils/schedule.js';
 
 /**
  * Cardul unei săli din catalog: fotografia, numele, disponibilitatea de azi,
- * detaliile, programul și butonul spre calendar.
+ * detaliile, descrierea (dacă există), programul și butonul spre calendar.
  * @param {Object} props
  * @param {Object} props.facility
  * @param {Object=} props.schedule Programul din API; lipsește cât timp se
@@ -32,6 +32,9 @@ export function CatalogCard({facility, schedule, isAvailableToday}) {
       <p className="catalog-card-details">
         {facility.sport} · {facility.locatie} · {facility.capacitate} locuri
       </p>
+      {facility.descriere && (
+        <p className="catalog-card-description">{facility.descriere}</p>
+      )}
       {schedule && (
         <p className="catalog-card-details">
           Program: {describeSchedule(schedule)}

@@ -50,10 +50,18 @@ function NotificationBell({userId}) {
   );
 }
 
-/** Bara de navigare din partea de sus a aplicației. */
+/**
+ * Bara de navigare din partea de sus a aplicației. Pe ecrane înguste,
+ * linkurile utilizatorului autentificat stau într-un meniu deschis din
+ * butonul „Meniu”.
+ */
 export function Header() {
   const {user, signOut} = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Pagina pe care s-a deschis meniul: la orice navigare se închide singur.
+  const [menuKey, setMenuKey] = useState(null);
+  const isMenuOpen = menuKey === location.key;
 
   // După ieșire, utilizatorul ajunge în catalog, care nu cere cont.
   function handleSignOut() {
@@ -64,7 +72,18 @@ export function Header() {
   return (
     <header className="header">
       <span className="header-logo">CAMPUS SPORT</span>
-      <nav className="header-nav">
+      {user && (
+        <button
+          type="button"
+          className="header-button header-menu-button"
+          aria-expanded={isMenuOpen}
+          aria-controls="header-nav"
+          onClick={() => setMenuKey(isMenuOpen ? null : location.key)}
+        >
+          Meniu
+        </button>
+      )}
+      <nav id="header-nav" className="header-nav">
         <NavLink to="/catalog" className="header-link">
           Catalog
         </NavLink>

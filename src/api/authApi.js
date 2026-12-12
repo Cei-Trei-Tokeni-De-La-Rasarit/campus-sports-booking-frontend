@@ -62,3 +62,15 @@ export async function confirmPasswordReset(token, newPassword) {
 export async function getCurrentUser() {
   return request('/utilizatori/eu', {skipAuthHandlers: true});
 }
+
+/**
+ * Pornește sau oprește notificările pe email și întoarce profilul actualizat.
+ * @param {boolean} enabled
+ * @return {Promise<Object>}
+ */
+export async function setEmailNotifications(enabled) {
+  return request('/utilizatori/eu', {
+    method: 'PATCH',
+    body: JSON.stringify({notificari_email: enabled}),
+  });
+}

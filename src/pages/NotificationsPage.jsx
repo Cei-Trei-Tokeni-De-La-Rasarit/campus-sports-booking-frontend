@@ -1,9 +1,11 @@
 import {useEffect, useState} from 'react';
 
+import {setEmailNotifications} from '../api/authApi.js';
 import {
   listNotifications,
   markNotificationRead,
 } from '../api/notificationApi.js';
+import {useAuth} from '../auth/AuthContext.jsx';
 import {relativeTime} from '../utils/relativeTime.js';
 
 // Titlul afișat pentru fiecare tip de notificare primit de la API.
@@ -54,6 +56,57 @@ function NotificationItem({notification, onRead}) {
         <div className="notification-content">{content}</div>
       )}
     </li>
+  );
+}
+
+/**
+ * Bifa „Primește notificările și pe email” (KAN-65). Salvează preferința la
+ * fiecare schimbare și spune dacă a reușit.
+ */
+function EmailPreference() {
+  const {user, updateUser} = useAuth();
+  const [isSaving, setIsSaving] = useState(false);
+  const [result, setResult] = useState(null);
+
+  async function handleChange(event) {
+    const enabled = event.target.checked;
+    setIsSaving(true);
+    setResult(null);
+    try {
+      updateUser(await setEmailNotifications(enabled));
+      setResult({
+        type: 'success',
+        text: enabled
+          ? `Notificările vor ajunge și la ${user.email}.`
+          : 'Nu mai primești notificările pe email.',
+      });
+    } catch (saveError) {
+      setResult({type: 'error', text: saveError.message});
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  return (
+    <section className="notifications-email" aria-label="Notificări pe email">
+      <label className="notifications-email-option">
+        <input
+          type="checkbox"
+          checked={user.notificari_email}
+          disabled={isSaving}
+          onChange={handleChange}
+        />
+        Primește notificările și pe email
+      </label>
+      {result && (
+        <p
+          className={`alert alert-${result.type}`}
+          role={result.type === 'error' ? 'alert' : 'status'}
+        >
+          {result.text}
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -116,6 +169,8 @@ export function NotificationsPage() {
           </button>
         )}
       </div>
+
+      <EmailPreference />
 
       {error && (
         <p className="alert alert-error" role="alert">

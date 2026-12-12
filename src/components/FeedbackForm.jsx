@@ -32,14 +32,18 @@ function validateFeedback(rating, comment) {
  * @param {boolean} props.isSaving Dacă cererea este în curs.
  * @param {function({nota: number, comentariu: (string|undefined)}): void}
  *     props.onSubmit Comentariul gol nu se trimite.
- * @param {function(): void} props.onCancel
+ * @param {?function(): void=} props.onCancel Fără ea, nu apare „Renunță”.
+ * @param {string=} props.placeholder Exemplul din câmpul de comentariu.
+ * @param {string=} props.submitLabel Textul butonului de trimitere.
  */
 export function FeedbackForm({
   idPrefix,
   review = null,
   isSaving,
   onSubmit,
-  onCancel,
+  onCancel = null,
+  placeholder = 'Terenul a fost curat și bine întreținut.',
+  submitLabel = review ? 'Salvează recenzia' : 'Trimite recenzia',
 }) {
   const [rating, setRating] = useState(review?.nota ?? null);
   const [comment, setComment] = useState(review?.comentariu ?? '');
@@ -96,7 +100,7 @@ export function FeedbackForm({
             setComment(event.target.value);
             setErrors((current) => ({...current, comentariu: undefined}));
           }}
-          placeholder="Terenul a fost curat și bine întreținut."
+          placeholder={placeholder}
           aria-invalid={Boolean(errors.comentariu)}
         />
         {errors.comentariu && (
@@ -113,20 +117,18 @@ export function FeedbackForm({
           className="button button-primary"
           disabled={isSaving}
         >
-          {isSaving
-            ? 'Se trimite…'
-            : review
-              ? 'Salvează recenzia'
-              : 'Trimite recenzia'}
+          {isSaving ? 'Se trimite…' : submitLabel}
         </button>
-        <button
-          type="button"
-          className="button booking-back"
-          disabled={isSaving}
-          onClick={onCancel}
-        >
-          Renunță
-        </button>
+        {onCancel && (
+          <button
+            type="button"
+            className="button booking-back"
+            disabled={isSaving}
+            onClick={onCancel}
+          >
+            Renunță
+          </button>
+        )}
       </div>
     </form>
   );

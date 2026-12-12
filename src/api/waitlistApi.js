@@ -1,4 +1,5 @@
 // Cererile către backend pentru lista de așteptare (/lista-asteptare).
+import {announceNotificationsChanged} from './notificationApi.js';
 import {request} from './request.js';
 
 /**
@@ -49,8 +50,10 @@ export async function leaveWaitlist(entryId) {
  * @return {Promise<Object>}
  */
 export async function confirmWaitlistOffer(entryId, rulesAccepted) {
-  return request(`/lista-asteptare/${entryId}/confirmare`, {
+  const booking = await request(`/lista-asteptare/${entryId}/confirmare`, {
     method: 'POST',
     body: JSON.stringify({regulament_acceptat: rulesAccepted}),
   });
+  announceNotificationsChanged();
+  return booking;
 }

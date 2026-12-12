@@ -1,9 +1,14 @@
 // Cererile către backend pentru notificări (/notificari).
 import {request} from './request.js';
 
-// Evenimentul trimis când se schimbă notificările citite, ca bara de sus
-// să-și actualizeze numărul de notificări necitite.
+// Evenimentul trimis când se schimbă notificările (una nouă sau una citită),
+// ca bara de sus să-și actualizeze numărul de notificări necitite.
 export const NOTIFICATIONS_CHANGED = 'notificari-schimbate';
+
+/** Anunță bara de sus că notificările utilizatorului s-au schimbat. */
+export function announceNotificationsChanged() {
+  window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
+}
 
 /**
  * Întoarce notificările utilizatorului autentificat, cele mai noi primele.
@@ -31,6 +36,6 @@ export async function markNotificationRead(notificationId) {
     method: 'PATCH',
     body: JSON.stringify({citita: true}),
   });
-  window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
+  announceNotificationsChanged();
   return notification;
 }

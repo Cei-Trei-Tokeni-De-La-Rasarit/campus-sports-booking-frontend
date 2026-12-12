@@ -1,4 +1,6 @@
-// Cererile către backend pentru rezervări (/rezervari).
+// Cererile către backend pentru rezervări (/rezervari). Rezervarea, anularea
+// și mutarea trimit și o notificare, deci anunță clopoțelul (KAN-143).
+import {announceNotificationsChanged} from './notificationApi.js';
 import {request} from './request.js';
 
 /**
@@ -19,13 +21,15 @@ export async function listMyBookings() {
  * @return {Promise<Object>}
  */
 export async function createBooking(slotId, rulesAccepted) {
-  return request('/rezervari', {
+  const booking = await request('/rezervari', {
     method: 'POST',
     body: JSON.stringify({
       slot_id: slotId,
       regulament_acceptat: rulesAccepted,
     }),
   });
+  announceNotificationsChanged();
+  return booking;
 }
 
 /**
@@ -36,7 +40,9 @@ export async function createBooking(slotId, rulesAccepted) {
  * @return {Promise<null>}
  */
 export async function cancelBooking(bookingId) {
-  return request(`/rezervari/${bookingId}`, {method: 'DELETE'});
+  await request(`/rezervari/${bookingId}`, {method: 'DELETE'});
+  announceNotificationsChanged();
+  return null;
 }
 
 /**
@@ -49,8 +55,10 @@ export async function cancelBooking(bookingId) {
  * @return {Promise<Object>}
  */
 export async function rescheduleBooking(bookingId, slotId) {
-  return request(`/rezervari/${bookingId}`, {
+  const booking = await request(`/rezervari/${bookingId}`, {
     method: 'PATCH',
     body: JSON.stringify({slot_id: slotId}),
   });
+  announceNotificationsChanged();
+  return booking;
 }

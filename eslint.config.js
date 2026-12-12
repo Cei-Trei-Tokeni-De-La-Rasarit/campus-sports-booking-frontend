@@ -19,7 +19,7 @@ const CLASS_COMPONENT_MESSAGE =
   'Componentele sunt funcționale, cu hook-uri; nu se folosesc clase.';
 
 export default [
-  {ignores: ['dist/', 'node_modules/', 'coverage/']},
+  {ignores: ['dist/', '.e2e-online-dist/', 'node_modules/', 'coverage/']},
 
   // Regulile recomandate pentru JavaScript, React și hook-uri.
   js.configs.recommended,

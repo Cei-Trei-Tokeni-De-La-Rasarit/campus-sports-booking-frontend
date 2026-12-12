@@ -6,8 +6,12 @@ import path from 'node:path';
 
 import {defineConfig, devices} from '@playwright/test';
 
+import {E2E_ACCESS_PASSWORD, ONLINE_URL} from './e2e/helpers.js';
+
 const BACKEND_PORT = 8001;
 const FRONTEND_PORT = 5174;
+// Frontend-ul construit pentru varianta online (ignorat de git).
+const ONLINE_DIST = path.resolve('.e2e-online-dist');
 
 /**
  * Folderul backend-ului: variabila E2E_BACKEND_DIR sau, implicit, folderul
@@ -67,6 +71,21 @@ export default defineConfig({
       env: {VITE_API_URL: `http://localhost:${BACKEND_PORT}`},
       reuseExistingServer: false,
       timeout: 60_000,
+    },
+    {
+      // Construiește frontend-ul cu API-ul la /api și pornește varianta
+      // online pe 8002, cu aceeași bază de test (KAN-150).
+      command:
+        `npx vite build --outDir "${ONLINE_DIST}" --emptyOutDir --logLevel ` +
+        `warn && "${PYTHON}" "${path.join(BACKEND_DIR, 'scripts', 'e2e_online_server.py')}"`,
+      url: `${ONLINE_URL}/sanatate`,
+      env: {
+        VITE_API_URL: '/api',
+        FRONTEND_DIST: ONLINE_DIST,
+        E2E_ACCESS_PASSWORD,
+      },
+      reuseExistingServer: false,
+      timeout: 120_000,
     },
   ],
 });

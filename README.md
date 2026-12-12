@@ -69,6 +69,10 @@ CORS_ORIGINS=http://localhost:5173,http://localhost:4173
 Adresa din `VITE_API_URL` este pusă în fișierele din `dist/` la build. Dacă o schimbi,
 rulează din nou `npm run build`.
 
+În varianta publicată online (KAN-150), backend-ul servește și frontend-ul, pe aceeași
+adresă, iar API-ul e la `/api`; build-ul se face atunci cu `VITE_API_URL=/api` (îl face
+singur `Dockerfile`-ul din backend). Detaliile: README-ul backend-ului, „Varianta online”.
+
 ## Verificarea stilului
 
 ```powershell
@@ -103,6 +107,9 @@ npm run test:e2e
 - Playwright pornește singur backend-ul pe portul 8001 (cu baza de test
   reîncărcată din `seed.sql`) și frontend-ul pe portul 5174, deci merg în
   paralel cu `npm run dev`. Serverele se opresc la final.
+- Pentru `e2e/acces-online.spec.js`, Playwright construiește frontend-ul în
+  `.e2e-online-dist/` și pornește și varianta online pe portul 8002, cu o
+  parolă de acces doar pentru teste.
 - Baza de test e golită la fiecare rulare; nu folosi pentru ea baza echipei.
 - La un test picat, în `test-results/` rămâne o înregistrare a pașilor:
   `npx playwright show-trace test-results/<numele-testului>/trace.zip`.

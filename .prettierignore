@@ -4,3 +4,6 @@ package-lock.json
 # Documentația (README, CONTRIBUTING, șablonul de PR) nu e cod; Prettier ar
 # strica rândurile goale lăsate intenționat în șablonul de pull request.
 *.md
+
+# Frontend-ul construit pentru testul variantei online (KAN-150)
+.e2e-online-dist/

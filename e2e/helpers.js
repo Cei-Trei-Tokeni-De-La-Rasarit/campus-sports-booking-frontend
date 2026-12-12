@@ -11,6 +11,11 @@ export const ACCOUNTS = {
 };
 export const DEMO_PASSWORD = 'Demo-Campus-2026';
 
+// Varianta online (KAN-150): site-ul și API-ul pe același port, în spatele
+// paginii de acces. Parola e doar pentru teste; online, echipa are alta.
+export const ONLINE_URL = 'http://localhost:8002';
+export const E2E_ACCESS_PASSWORD = 'parola-de-acces-doar-pentru-e2e';
+
 /**
  * Se autentifică din pagina „Autentificare”, ca un utilizator.
  * @param {import('@playwright/test').Page} page

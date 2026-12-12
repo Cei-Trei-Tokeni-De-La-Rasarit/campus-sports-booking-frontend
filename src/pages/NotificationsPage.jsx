@@ -12,8 +12,10 @@ import {relativeTime} from '../utils/relativeTime.js';
 const TITLES = {
   confirmare: 'Rezervare confirmată',
   anulare: 'Rezervare anulată',
+  reprogramare: 'Rezervare reprogramată',
   memento: 'Memento',
   loc_eliberat: 'Un loc s-a eliberat',
+  oferta_expirata: 'Oferta a expirat',
   mentenanta: 'Mentenanță programată',
 };
 

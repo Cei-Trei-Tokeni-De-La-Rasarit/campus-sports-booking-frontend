@@ -9,6 +9,8 @@ import {ACCOUNTS, bookSlot, isoDateIn, logIn} from './helpers.js';
 const FACILITY = 'Teren sintetic 1';
 const DAY = isoDateIn(4);
 const HOURS = '8:00 – 10:00';
+// La cât timp recitește clopoțelul numărul (ca în Header.jsx).
+const REFRESH_MS = 60_000;
 
 /**
  * Textul notificării pentru intervalul rezervat, de exemplu
@@ -122,4 +124,42 @@ test('anularea trimite altă notificare, iar toate se pot marca odată', async (
   await expect(markAll).toHaveCount(0);
   await expect(items.getByRole('button')).toHaveCount(0);
   await expectUnread(page, 0);
+});
+
+test('clopoțelul arată notificările noi fără schimbarea paginii', async ({
+  page,
+  browser,
+}) => {
+  await page.clock.install();
+  await page.reload();
+  await expectUnread(page, 0);
+
+  // Același cont rezervă din alt browser; acolo numărul apare imediat.
+  const {baseURL, locale, timezoneId} = test.info().project.use;
+  const context = await browser.newContext({baseURL, locale, timezoneId});
+  const otherPage = await context.newPage();
+  await logIn(otherPage, ACCOUNTS.client);
+  await bookSlot(otherPage, FACILITY, DAY, HOURS);
+  await expectUnread(otherPage, 1);
+
+  // Pagina deschisă îl află la următoarea reîmprospătare.
+  await expectUnread(page, 0);
+  await page.clock.fastForward(REFRESH_MS);
+  await expectUnread(page, 1);
+
+  await cancelBooking(otherPage);
+  await expectUnread(otherPage, 2);
+  await context.close();
+
+  // La revenirea pe tab, numărul se recitește fără să aștepte minutul.
+  await expectUnread(page, 1);
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event('visibilitychange')),
+  );
+  await expectUnread(page, 2);
+
+  // Un click pe clopoțel recitește lista, chiar dacă e deja deschisă.
+  const items = await openNotifications(page);
+  await expect(items.nth(0)).toContainText('Rezervare anulată');
+  await expect(items.nth(1)).toContainText('Rezervare confirmată');
 });

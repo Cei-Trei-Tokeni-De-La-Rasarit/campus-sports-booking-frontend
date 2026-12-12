@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react';
+import {useLocation} from 'react-router';
 
 import {setEmailNotifications} from '../api/authApi.js';
 import {
@@ -117,16 +118,23 @@ export function NotificationsPage() {
   const [notifications, setNotifications] = useState(null);
   const [error, setError] = useState(null);
   const [isMarkingAll, setIsMarkingAll] = useState(false);
+  // Un click pe clopoțel chiar de pe această pagină recitește lista.
+  const {key} = useLocation();
 
   useEffect(() => {
     let isCurrent = true;
     listNotifications()
-      .then((data) => isCurrent && setNotifications(data))
+      .then((data) => {
+        if (isCurrent) {
+          setNotifications(data);
+          setError(null);
+        }
+      })
       .catch((loadError) => isCurrent && setError(loadError.message));
     return () => {
       isCurrent = false;
     };
-  }, []);
+  }, [key]);
 
   /**
    * Marchează notificările date ca citite și actualizează lista.

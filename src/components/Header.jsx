@@ -11,9 +11,14 @@ import {useAuth} from '../auth/AuthContext.jsx';
 // Rolurile care văd pagina de administrare a facilităților.
 const FACILITY_ADMIN_ROLES = ['manager', 'administrator'];
 
+// La câte milisecunde recitește clopoțelul numărul notificărilor necitite.
+const REFRESH_MS = 60_000;
+
 /**
  * Clopoțelul din bara de sus, cu numărul notificărilor necitite. Numărul se
- * recitește la fiecare schimbare de pagină și după marcarea unei notificări.
+ * recitește la fiecare schimbare de pagină, când se schimbă notificările, la
+ * 60 de secunde și când utilizatorul revine pe tab (KAN-143); cât timp
+ * tab-ul e ascuns, nu se trimit cereri.
  * @param {Object} props
  * @param {number} props.userId Utilizatorul autentificat.
  */
@@ -22,18 +27,31 @@ function NotificationBell({userId}) {
   const location = useLocation();
 
   useEffect(() => {
-    let isCurrent = true;
+    // Doar răspunsul ultimei cereri schimbă numărul, ca un răspuns
+    // întârziat să nu aducă înapoi unul mai vechi.
+    let lastRequest = 0;
     function refresh() {
+      if (document.hidden) {
+        return;
+      }
+      lastRequest += 1;
+      const request = lastRequest;
       listNotifications({unreadOnly: true, quiet: true})
-        .then((items) => isCurrent && setUnread(items.length))
-        // Clopoțelul nu e esențial: dacă cererea nu merge, nu arată numărul.
-        .catch(() => isCurrent && setUnread(0));
+        .then((items) => request === lastRequest && setUnread(items.length))
+        // Clopoțelul nu e esențial: dacă cererea nu merge, rămâne numărul
+        // de dinainte, până la următoarea reîmprospătare.
+        .catch(() => {});
     }
     refresh();
+    const timer = setInterval(refresh, REFRESH_MS);
     window.addEventListener(NOTIFICATIONS_CHANGED, refresh);
+    document.addEventListener('visibilitychange', refresh);
     return () => {
-      isCurrent = false;
+      // Răspunsurile încă așteptate nu mai schimbă numărul.
+      lastRequest = null;
+      clearInterval(timer);
       window.removeEventListener(NOTIFICATIONS_CHANGED, refresh);
+      document.removeEventListener('visibilitychange', refresh);
     };
   }, [userId, location.pathname]);
 

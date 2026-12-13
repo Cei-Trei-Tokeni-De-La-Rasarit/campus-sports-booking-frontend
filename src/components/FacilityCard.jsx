@@ -38,7 +38,7 @@ export function FacilityCard({facility, schedule, disabled, onEdit, onDelete}) {
         <dt>Locație</dt>
         <dd>{facility.locatie}</dd>
         <dt>Capacitate</dt>
-        <dd>{facility.capacitate} persoane</dd>
+        <dd>{facility.capacitate} locuri</dd>
         <dt>Program</dt>
         <dd>
           {!schedule && '—'}

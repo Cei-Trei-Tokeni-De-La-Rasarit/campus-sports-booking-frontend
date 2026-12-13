@@ -108,6 +108,14 @@ export function CatalogPage() {
     setFilters((current) => ({...current, [name]: value}));
   }
 
+  function handleReset() {
+    setFilters(INITIAL_FILTERS);
+    setSearch('');
+  }
+
+  // Cât timp vin rezultatele noi, rămân pe ecran cele vechi, estompate; textul
+  // de încărcare apare doar la prima încărcare, când nu avem ce arăta.
+  const isFirstLoad = result.query === null;
   const isLoading = result.query !== query;
 
   return (
@@ -123,30 +131,48 @@ export function CatalogPage() {
         onChange={handleFilterChange}
       />
 
-      {isLoading && <p className="empty-state">Se încarcă sălile…</p>}
+      {isFirstLoad && <p className="empty-state">Se încarcă sălile…</p>}
 
-      {!isLoading && result.error && (
-        <p className="alert alert-error" role="alert">
-          {result.error}
-        </p>
-      )}
+      {!isFirstLoad && (
+        <div
+          className={`catalog-results${
+            isLoading ? ' catalog-results-loading' : ''
+          }`}
+          aria-busy={isLoading}
+        >
+          {result.error && (
+            <p className="alert alert-error" role="alert">
+              {result.error}
+            </p>
+          )}
 
-      {!isLoading && !result.error && sortedFacilities.length === 0 && (
-        <p className="empty-state">
-          Nu există săli care să corespundă filtrelor alese.
-        </p>
-      )}
+          {!result.error && sortedFacilities.length === 0 && (
+            <div className="catalog-empty">
+              <p className="empty-state">
+                Nu există săli care să corespundă filtrelor alese.
+              </p>
+              <button
+                type="button"
+                className="button button-secondary"
+                onClick={handleReset}
+              >
+                Resetează filtrele
+              </button>
+            </div>
+          )}
 
-      {!isLoading && sortedFacilities.length > 0 && (
-        <div className="catalog-grid">
-          {sortedFacilities.map((facility) => (
-            <CatalogCard
-              key={facility.id}
-              facility={facility}
-              schedule={schedules[facility.id]}
-              isAvailableToday={result.availableIds.has(facility.id)}
-            />
-          ))}
+          {sortedFacilities.length > 0 && (
+            <div className="catalog-grid">
+              {sortedFacilities.map((facility) => (
+                <CatalogCard
+                  key={facility.id}
+                  facility={facility}
+                  schedule={schedules[facility.id]}
+                  isAvailableToday={result.availableIds.has(facility.id)}
+                />
+              ))}
+            </div>
+          )}
         </div>
       )}
     </main>

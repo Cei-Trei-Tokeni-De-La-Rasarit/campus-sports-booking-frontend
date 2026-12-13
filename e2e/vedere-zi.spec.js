@@ -37,6 +37,10 @@ async function openCalendar(page) {
     .getByRole('link', {name: 'Vezi calendar'})
     .click();
   await expect(page.getByText('Se încarcă intervalele…')).toHaveCount(0);
+  // Seara, calendarul se deschide pe ziua următoare (KAN-156); testele
+  // numără zilele de la azi.
+  await page.getByRole('button', {name: 'Azi', exact: true}).click();
+  await expect(page.getByText('Se încarcă intervalele…')).toHaveCount(0);
 }
 
 /**

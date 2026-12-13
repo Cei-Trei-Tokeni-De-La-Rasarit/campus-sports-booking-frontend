@@ -103,6 +103,10 @@ export async function openCalendarOnDay(page, facility, day, hours) {
   await expect(
     page.getByRole('heading', {name: new RegExp(facility)}),
   ).toBeVisible();
+  // Calendarul se deschide pe prima zi cu un interval liber (KAN-156); cu
+  // „Azi” pornim mereu din săptămâna curentă.
+  await waitForWeek(page);
+  await page.getByRole('button', {name: 'Azi', exact: true}).click();
   // Ziua poate cădea în săptămâna următoare (de exemplu, vinerea).
   await waitForWeek(page);
   if (!(await page.getByText(dayLabel(day), {exact: true}).isVisible())) {

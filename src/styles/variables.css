@@ -8,6 +8,8 @@
   --color-accent: #f2c94c;
   /* Roșul pentru notificări și erori. */
   --color-error: #e5484d;
+  /* Roșul pentru textul de eroare: cel puțin 4,5:1 pe alb (WCAG AA). */
+  --color-error-text: #c4262c;
 
   --color-background: #f4f6fa;
   --color-surface: #ffffff;

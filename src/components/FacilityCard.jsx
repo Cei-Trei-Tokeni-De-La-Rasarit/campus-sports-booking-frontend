@@ -25,7 +25,7 @@ export function FacilityCard({facility, schedule, disabled, onEdit}) {
   return (
     <article className="card facility-card">
       <div className="facility-card-header">
-        <h3>{facility.nume}</h3>
+        <h2>{facility.nume}</h2>
         <span className={`status status-${facility.status}`}>
           {STATUS_LABELS[facility.status]}
         </span>
@@ -37,7 +37,7 @@ export function FacilityCard({facility, schedule, disabled, onEdit}) {
         <dt>Locație</dt>
         <dd>{facility.locatie}</dd>
         <dt>Capacitate</dt>
-        <dd>{facility.capacitate} persoane</dd>
+        <dd>{facility.capacitate} locuri</dd>
         <dt>Program</dt>
         <dd>
           {!schedule && '—'}

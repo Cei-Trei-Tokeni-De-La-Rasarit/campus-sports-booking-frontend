@@ -1,5 +1,6 @@
-import {useState} from 'react';
+import {useId, useState} from 'react';
 
+import {useFocusFirstInvalid} from '../hooks/useFocusFirstInvalid.js';
 import {
   toApiSchedule,
   toFormSchedule,
@@ -108,6 +109,7 @@ export function FacilityForm({
     }
     setErrors(newErrors);
     setScheduleErrors(newScheduleErrors);
+    focusFirstInvalid();
     if (Object.keys({...newErrors, ...newScheduleErrors}).length > 0) {
       return;
     }
@@ -126,7 +128,12 @@ export function FacilityForm({
   }
 
   return (
-    <form className="card facility-form" onSubmit={handleSubmit} noValidate>
+    <form
+      ref={formRef}
+      className="card facility-form"
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <h2>{facility ? 'Editează facilitatea' : 'Adaugă o facilitate'}</h2>
 
       <div className="form-grid">
@@ -139,9 +146,14 @@ export function FacilityForm({
             maxLength={100}
             placeholder="Sala de sport A"
             aria-invalid={Boolean(errors.nume)}
+            aria-describedby={errors.nume ? `${id}-nume-error` : undefined}
             required
           />
-          {errors.nume && <span className="field-error">{errors.nume}</span>}
+          {errors.nume && (
+            <span id={`${id}-nume-error`} className="field-error">
+              {errors.nume}
+            </span>
+          )}
         </label>
         <label className="field">
           Sport
@@ -152,9 +164,14 @@ export function FacilityForm({
             maxLength={50}
             placeholder="Baschet"
             aria-invalid={Boolean(errors.sport)}
+            aria-describedby={errors.sport ? `${id}-sport-error` : undefined}
             required
           />
-          {errors.sport && <span className="field-error">{errors.sport}</span>}
+          {errors.sport && (
+            <span id={`${id}-sport-error`} className="field-error">
+              {errors.sport}
+            </span>
+          )}
         </label>
         <label className="field">
           Locație
@@ -165,10 +182,15 @@ export function FacilityForm({
             maxLength={150}
             placeholder="Corp B, parter"
             aria-invalid={Boolean(errors.locatie)}
+            aria-describedby={
+              errors.locatie ? `${id}-locatie-error` : undefined
+            }
             required
           />
           {errors.locatie && (
-            <span className="field-error">{errors.locatie}</span>
+            <span id={`${id}-locatie-error`} className="field-error">
+              {errors.locatie}
+            </span>
           )}
         </label>
         <label className="field">
@@ -182,10 +204,15 @@ export function FacilityForm({
             onChange={handleChange}
             placeholder="20"
             aria-invalid={Boolean(errors.capacitate)}
+            aria-describedby={
+              errors.capacitate ? `${id}-capacitate-error` : undefined
+            }
             required
           />
           {errors.capacitate && (
-            <span className="field-error">{errors.capacitate}</span>
+            <span id={`${id}-capacitate-error`} className="field-error">
+              {errors.capacitate}
+            </span>
           )}
         </label>
         <label className="field">

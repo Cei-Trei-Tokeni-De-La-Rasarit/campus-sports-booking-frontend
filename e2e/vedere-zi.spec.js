@@ -3,7 +3,7 @@
 // pe telefon.
 import {expect, test} from '@playwright/test';
 
-import {ACCOUNTS, bookSlot, isoDateIn, logIn} from './helpers.js';
+import {ACCOUNTS, bookSlot, isoDateIn, logIn, spokenDate} from './helpers.js';
 
 const FACILITY = 'Teren baschet';
 // Reîmprospătarea automată a calendarului (KAN-146).
@@ -82,13 +82,15 @@ test('pe „Zi” se vede o singură zi și se trece peste capătul săptămâni
   await expect(page.getByText(dayTitle(nextWeekDay))).toBeVisible();
   await expect(
     page.getByRole('link', {
-      name: `Rezervă intervalul 18:00 – 20:00 din ${nextWeekDay}`,
+      name: `Rezervă intervalul 18:00 – 20:00 din ${spokenDate(nextWeekDay)}`,
     }),
   ).toBeVisible();
   // O singură coloană de zi, plus coloana cu orele.
   await expect(page.getByRole('columnheader')).toHaveCount(2);
   const otherDayLinks = page.getByRole('link', {
-    name: new RegExp(`Rezervă intervalul .* din (?!${nextWeekDay})`),
+    name: new RegExp(
+      `Rezervă intervalul .* din (?!${spokenDate(nextWeekDay)})`,
+    ),
   });
   await expect(otherDayLinks).toHaveCount(0);
 
@@ -125,7 +127,9 @@ test('rezervarea pornește și din vederea pe zi', async ({page}) => {
   await expect(page.getByText(dayTitle(day))).toBeVisible();
 
   await page
-    .getByRole('link', {name: `Rezervă intervalul ${hours} din ${day}`})
+    .getByRole('link', {
+      name: `Rezervă intervalul ${hours} din ${spokenDate(day)}`,
+    })
     .click();
   await page
     .getByLabel('Am citit și sunt de acord cu regulamentul sălii')
@@ -162,7 +166,7 @@ test('vederea pe zi se actualizează singură', async ({page, browser}) => {
   await viewButton(page, 'Zi').click();
   await goForward(page, 4);
   const freeSlot = page.getByRole('link', {
-    name: `Rezervă intervalul ${hours} din ${day}`,
+    name: `Rezervă intervalul ${hours} din ${spokenDate(day)}`,
   });
   await expect(freeSlot).toBeVisible();
 
@@ -177,7 +181,7 @@ test('vederea pe zi se actualizează singură', async ({page, browser}) => {
   await page.clock.fastForward(REFRESH_MS);
   await expect(
     page.getByRole('link', {
-      name: `Intră pe lista de așteptare pentru ${hours} din ${day}`,
+      name: `Intră pe lista de așteptare pentru ${hours} din ${spokenDate(day)}`,
     }),
   ).toBeVisible();
   await expect(viewButton(page, 'Zi')).toHaveAttribute('aria-pressed', 'true');

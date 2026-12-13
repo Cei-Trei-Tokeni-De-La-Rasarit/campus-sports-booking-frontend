@@ -26,7 +26,8 @@ export async function logIn(page, email) {
   await page.getByLabel('E-mail instituțional').fill(email);
   await page.getByLabel('Parolă').fill(DEMO_PASSWORD);
   await page.getByRole('button', {name: 'Autentificare', exact: true}).click();
-  await expect(page.getByRole('button', {name: 'Ieșire'})).toBeVisible();
+  // Clopoțelul se vede la orice lățime; „Ieșire” e în meniu pe telefon.
+  await expect(page.getByRole('link', {name: /^Notificări/})).toBeVisible();
 }
 
 /**
@@ -38,6 +39,21 @@ export async function logIn(page, email) {
 export function isoDateIn(days) {
   const date = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
   return date.toLocaleDateString('sv-SE', {timeZone: 'Europe/Bucharest'});
+}
+
+/**
+ * Data în cuvinte, ca în etichetele din calendar, de exemplu
+ * „duminică, 13 decembrie”.
+ * @param {string} isoDate AAAA-LL-ZZ.
+ * @return {string}
+ */
+export function spokenDate(isoDate) {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString('ro-RO', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
 }
 
 /**
@@ -94,7 +110,7 @@ export async function openCalendarOnDay(page, facility, day, hours) {
     await waitForWeek(page);
   }
   return page.getByRole('link', {
-    name: `Rezervă intervalul ${hours} din ${day}`,
+    name: `Rezervă intervalul ${hours} din ${spokenDate(day)}`,
   });
 }
 

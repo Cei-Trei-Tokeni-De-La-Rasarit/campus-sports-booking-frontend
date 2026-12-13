@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 
+import {useFocusFirstInvalid} from '../hooks/useFocusFirstInvalid.js';
 import {ROLE_LABELS, ROLES} from '../utils/roles.js';
 
 /**
@@ -20,6 +21,7 @@ export function RoleForm({user, facilities, isSaving, onSubmit, onCancel}) {
   );
   const [error, setError] = useState('');
   const roleRef = useRef(null);
+  const [formRef, focusFirstInvalid] = useFocusFirstInvalid();
 
   // Formularul apare deasupra listei: mutăm focusul pe el, ca să fie văzut.
   useEffect(() => {
@@ -42,6 +44,7 @@ export function RoleForm({user, facilities, isSaving, onSubmit, onCancel}) {
     event.preventDefault();
     if (!ROLES.includes(role)) {
       setError('Alege un rol din listă.');
+      focusFirstInvalid();
       return;
     }
     setError('');
@@ -52,7 +55,12 @@ export function RoleForm({user, facilities, isSaving, onSubmit, onCancel}) {
   }
 
   return (
-    <form className="card role-form" onSubmit={handleSubmit} noValidate>
+    <form
+      ref={formRef}
+      className="card role-form"
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <h2>Schimbă rolul: {user.nume}</h2>
       <p className="role-form-email">{user.email}</p>
 

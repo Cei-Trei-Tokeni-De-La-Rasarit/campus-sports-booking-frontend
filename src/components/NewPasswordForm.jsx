@@ -1,5 +1,6 @@
-import {useState} from 'react';
+import {useId, useState} from 'react';
 
+import {useFocusFirstInvalid} from '../hooks/useFocusFirstInvalid.js';
 import {validatePassword} from '../utils/validation.js';
 
 /**
@@ -29,6 +30,8 @@ export function NewPasswordForm({onSubmit}) {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const id = useId();
+  const [formRef, focusFirstInvalid] = useFocusFirstInvalid();
 
   function handleChange(event) {
     const {name, value} = event.target;
@@ -43,6 +46,7 @@ export function NewPasswordForm({onSubmit}) {
     };
     setErrors(newErrors);
     setServerError('');
+    focusFirstInvalid();
     if (newErrors.parola || newErrors.confirmare) {
       return;
     }
@@ -56,7 +60,12 @@ export function NewPasswordForm({onSubmit}) {
   }
 
   return (
-    <form className="auth-form" onSubmit={handleSubmit} noValidate>
+    <form
+      ref={formRef}
+      className="auth-form"
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <label className="auth-field">
         Parola nouă
         <input
@@ -66,9 +75,12 @@ export function NewPasswordForm({onSubmit}) {
           value={values.parola}
           onChange={handleChange}
           aria-invalid={Boolean(errors.parola)}
+          aria-describedby={errors.parola ? `${id}-parola-error` : undefined}
         />
         {errors.parola ? (
-          <span className="field-error">{errors.parola}</span>
+          <span id={`${id}-parola-error`} className="field-error">
+            {errors.parola}
+          </span>
         ) : (
           <span className="field-hint">Cel puțin 8 caractere.</span>
         )}
@@ -83,9 +95,14 @@ export function NewPasswordForm({onSubmit}) {
           value={values.confirmare}
           onChange={handleChange}
           aria-invalid={Boolean(errors.confirmare)}
+          aria-describedby={
+            errors.confirmare ? `${id}-confirmare-error` : undefined
+          }
         />
         {errors.confirmare && (
-          <span className="field-error">{errors.confirmare}</span>
+          <span id={`${id}-confirmare-error`} className="field-error">
+            {errors.confirmare}
+          </span>
         )}
       </label>
 

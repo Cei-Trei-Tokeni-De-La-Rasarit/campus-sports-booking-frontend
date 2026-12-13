@@ -1,5 +1,6 @@
-import {useState} from 'react';
+import {useId, useState} from 'react';
 
+import {useFocusFirstInvalid} from '../hooks/useFocusFirstInvalid.js';
 import {
   validateEmail,
   validateName,
@@ -18,6 +19,8 @@ export function RegisterForm({onSubmit}) {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const id = useId();
+  const [formRef, focusFirstInvalid] = useFocusFirstInvalid();
 
   function handleChange(event) {
     const {name, value} = event.target;
@@ -33,6 +36,7 @@ export function RegisterForm({onSubmit}) {
     };
     setErrors(newErrors);
     setServerError('');
+    focusFirstInvalid();
     if (newErrors.nume || newErrors.email || newErrors.parola) {
       return;
     }
@@ -50,7 +54,12 @@ export function RegisterForm({onSubmit}) {
   }
 
   return (
-    <form className="auth-form" onSubmit={handleSubmit} noValidate>
+    <form
+      ref={formRef}
+      className="auth-form"
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <label className="auth-field">
         Nume și prenume
         <input
@@ -61,8 +70,13 @@ export function RegisterForm({onSubmit}) {
           value={values.nume}
           onChange={handleChange}
           aria-invalid={Boolean(errors.nume)}
+          aria-describedby={errors.nume ? `${id}-nume-error` : undefined}
         />
-        {errors.nume && <span className="field-error">{errors.nume}</span>}
+        {errors.nume && (
+          <span id={`${id}-nume-error`} className="field-error">
+            {errors.nume}
+          </span>
+        )}
       </label>
 
       <label className="auth-field">
@@ -75,8 +89,13 @@ export function RegisterForm({onSubmit}) {
           value={values.email}
           onChange={handleChange}
           aria-invalid={Boolean(errors.email)}
+          aria-describedby={errors.email ? `${id}-email-error` : undefined}
         />
-        {errors.email && <span className="field-error">{errors.email}</span>}
+        {errors.email && (
+          <span id={`${id}-email-error`} className="field-error">
+            {errors.email}
+          </span>
+        )}
       </label>
 
       <label className="auth-field">
@@ -88,9 +107,12 @@ export function RegisterForm({onSubmit}) {
           value={values.parola}
           onChange={handleChange}
           aria-invalid={Boolean(errors.parola)}
+          aria-describedby={errors.parola ? `${id}-parola-error` : undefined}
         />
         {errors.parola ? (
-          <span className="field-error">{errors.parola}</span>
+          <span id={`${id}-parola-error`} className="field-error">
+            {errors.parola}
+          </span>
         ) : (
           <span className="field-hint">Cel puțin 8 caractere.</span>
         )}

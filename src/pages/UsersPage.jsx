@@ -178,14 +178,14 @@ export function UsersPage() {
             <tbody>
               {users.map((user) => (
                 <tr key={user.id}>
-                  <td>{user.nume}</td>
-                  <td>{user.email}</td>
-                  <td>
+                  <td data-label="Nume">{user.nume}</td>
+                  <td data-label="Email">{user.email}</td>
+                  <td data-label="Rol">
                     <span className={`role-badge role-badge-${user.rol}`}>
                       {ROLE_LABELS[user.rol]}
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Săli alocate">
                     {user.rol === 'manager'
                       ? facilityNames(user.facilitati_alocate, facilitiesById)
                       : '—'}

@@ -9,9 +9,10 @@ import {
   scheduleMaintenance,
 } from '../api/facilityApi.js';
 import {ActiveMaintenanceList} from '../components/ActiveMaintenanceList.jsx';
+import {CalendarViewControls} from '../components/CalendarViewControls.jsx';
 import {MaintenanceForm} from '../components/MaintenanceForm.jsx';
 import {WeekCalendar} from '../components/WeekCalendar.jsx';
-import {WeekNavigation} from '../components/WeekNavigation.jsx';
+import {useCalendarView} from '../hooks/useCalendarView.js';
 import {useWeekSlots} from '../hooks/useWeekSlots.js';
 import {
   EMPTY_MAINTENANCE,
@@ -22,7 +23,7 @@ import {
   unblockedMessage,
   validateMaintenance,
 } from '../utils/maintenance.js';
-import {formatRange} from '../utils/week.js';
+import {formatDayMonth, formatRange, weekdayName} from '../utils/week.js';
 
 // Id-urile sunt numere întregi pozitive.
 const VALID_ID = /^[1-9]\d{0,9}$/;
@@ -90,8 +91,18 @@ function useActiveMaintenance(facilityId) {
  * @param {Object} props.facility
  */
 function MaintenancePlanner({facility}) {
-  const {days, slots, isLoading, error, previousWeek, nextWeek, reload} =
-    useWeekSlots(String(facility.id));
+  const {
+    days,
+    slots,
+    isLoading,
+    error,
+    previousWeek,
+    nextWeek,
+    showWeekOf,
+    reload,
+  } = useWeekSlots(String(facility.id));
+  const calendarView = useCalendarView(days, showWeekOf);
+  const {isDayView, day, dayIso} = calendarView;
   const [values, setValues] = useState(EMPTY_MAINTENANCE);
   const [errors, setErrors] = useState({});
   const [confirmation, setConfirmation] = useState(null);
@@ -173,6 +184,10 @@ function MaintenancePlanner({facility}) {
     ),
   );
 
+  const shownSlots = isDayView
+    ? slots.filter((slot) => slot.data === dayIso)
+    : slots;
+
   return (
     <main className="calendar-page">
       <div className="calendar-title">
@@ -183,8 +198,16 @@ function MaintenancePlanner({facility}) {
       <div className="maintenance-grid">
         <section className="maintenance-calendar" aria-label="Calendarul sălii">
           <div className="calendar-subtitle">
-            <p>Săptămâna {formatRange(days[0], days[days.length - 1])}</p>
-            <WeekNavigation onPrevious={previousWeek} onNext={nextWeek} />
+            <p>
+              {isDayView
+                ? `${weekdayName(day)}, ${formatDayMonth(day)}`
+                : `Săptămâna ${formatRange(days[0], days[days.length - 1])}`}
+            </p>
+            <CalendarViewControls
+              view={calendarView}
+              onPreviousWeek={previousWeek}
+              onNextWeek={nextWeek}
+            />
           </div>
 
           {isLoading && <p className="empty-state">Se încarcă intervalele…</p>}
@@ -195,21 +218,25 @@ function MaintenancePlanner({facility}) {
             </p>
           )}
 
-          {!isLoading && !error && slots.length === 0 && (
+          {!isLoading && !error && shownSlots.length === 0 && (
             <p className="empty-state">
-              Nu există intervale în această săptămână.
+              {isDayView
+                ? 'Nu există intervale în această zi.'
+                : 'Nu există intervale în această săptămână.'}
             </p>
           )}
 
-          {!isLoading && slots.length > 0 && (
-            <WeekCalendar
-              days={days}
-              slots={slots}
-              now={new Date()}
-              onSelect={handleSelect}
-              canSelectBusy
-              selectedSlotId={selected?.id ?? null}
-            />
+          {!isLoading && shownSlots.length > 0 && (
+            <div className={isDayView ? 'calendar-day-view' : undefined}>
+              <WeekCalendar
+                days={isDayView ? [day] : days}
+                slots={shownSlots}
+                now={new Date()}
+                onSelect={handleSelect}
+                canSelectBusy
+                selectedSlotId={selected?.id ?? null}
+              />
+            </div>
           )}
 
           <p className="calendar-note">

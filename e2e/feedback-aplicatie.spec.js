@@ -93,7 +93,8 @@ test('managerul nu vede secțiunea „Despre aplicație”', async ({page}) => {
     page.getByRole('heading', {name: 'Feedback primit'}),
   ).toBeVisible();
   // Sălile managerului apar, dar părerile despre aplicație nu.
-  await expect(page.getByRole('region').first()).toBeVisible();
+  // Sălile alocate apar, cu recenzii sau în cardul „Fără recenzii încă” (KAN-159).
+  await expect(page.getByRole('main')).toContainText('Sala de tenis Nr. 3');
   await expect(appSection(page)).toHaveCount(0);
   await expect(page.getByText(SEED_COMMENT)).toHaveCount(0);
 });

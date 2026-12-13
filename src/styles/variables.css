@@ -39,6 +39,10 @@
   --color-warning-border: #f8c77e;
   --color-warning-text: #93370d;
 
+  /* Zona de ștergere a unei săli. */
+  --color-danger-surface: #fff5f5;
+  --color-danger-border: #f5c2c3;
+
   --color-border: #dbe1ea;
   --color-border-input: #e1e6ee;
 

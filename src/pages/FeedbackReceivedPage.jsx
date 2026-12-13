@@ -171,33 +171,33 @@ export function FeedbackReceivedPage() {
   } else if (result.items.length === 0 && !result.appFeedback) {
     content = <p className="empty-state">Nu ai încă săli alocate.</p>;
   } else {
-    const facilitySections = result.items.map(({facility, feedback}) => (
+    const reviewed = result.items.filter(
+      ({feedback}) => feedback.recenzii.length > 0,
+    );
+    const unreviewed = result.items.filter(
+      ({feedback}) => feedback.recenzii.length === 0,
+    );
+    const facilitySections = reviewed.map(({facility, feedback}) => (
       <section
         key={facility.id}
         className="my-bookings-section"
         aria-label={facility.nume}
       >
         <h2>{facility.nume}</h2>
-        {feedback.recenzii.length === 0 ? (
-          <p className="empty-state">Sala nu are încă recenzii.</p>
-        ) : (
-          <>
-            <p className="review-average">
-              Nota medie: <strong>{formatRating(feedback.nota_medie)}</strong> /
-              5 ({feedback.recenzii.length}{' '}
-              {feedback.recenzii.length === 1 ? 'recenzie' : 'recenzii'})
-            </p>
-            <ul className="review-list">
-              {feedback.recenzii.map((review) => (
-                <ReviewWithReply
-                  key={review.id}
-                  review={review}
-                  onReplied={handleReplied}
-                />
-              ))}
-            </ul>
-          </>
-        )}
+        <p className="review-average">
+          Nota medie: <strong>{formatRating(feedback.nota_medie)}</strong> / 5 (
+          {feedback.recenzii.length}{' '}
+          {feedback.recenzii.length === 1 ? 'recenzie' : 'recenzii'})
+        </p>
+        <ul className="review-list">
+          {feedback.recenzii.map((review) => (
+            <ReviewWithReply
+              key={review.id}
+              review={review}
+              onReplied={handleReplied}
+            />
+          ))}
+        </ul>
       </section>
     ));
     content = (
@@ -206,6 +206,17 @@ export function FeedbackReceivedPage() {
           <AppFeedbackSection appFeedback={result.appFeedback} />
         )}
         {facilitySections}
+        {unreviewed.length > 0 && (
+          <section className="card unreviewed-card">
+            <h2>Fără recenzii încă</h2>
+            <p>Recenziile apar aici după ce studenții folosesc sala.</p>
+            <ul className="unreviewed-list">
+              {unreviewed.map(({facility}) => (
+                <li key={facility.id}>{facility.nume}</li>
+              ))}
+            </ul>
+          </section>
+        )}
       </>
     );
   }

@@ -56,9 +56,13 @@ test.describe('meniul de pe telefon', () => {
 
   test('butoanele din bara de sus au cel puțin 44 x 44 px', async ({page}) => {
     await logIn(page, ACCOUNTS.client);
+    // Pe telefon, „Ieșire” stă în meniu (KAN-160): se verifică după deschidere.
+    const menuButton = page.getByRole('button', {name: 'Meniu'});
+    const bell = page.getByRole('link', {name: /^Notificări/});
+    await menuButton.click();
     const targets = [
-      page.getByRole('button', {name: 'Meniu'}),
-      page.getByRole('link', {name: /^Notificări/}),
+      menuButton,
+      bell,
       page.getByRole('button', {name: 'Ieșire'}),
     ];
     for (const target of targets) {

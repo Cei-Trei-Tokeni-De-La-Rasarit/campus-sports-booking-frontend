@@ -80,7 +80,7 @@ test('sălile se ordonează după nume și după capacitate', async ({page}) => 
   await page.goto('/catalog');
   await expectFacilities(page, ALL_FACILITIES);
 
-  const order = page.getByLabel('Filtrare:');
+  const order = page.getByLabel('Ordonează:');
   await order.selectOption('Nume A–Z');
   await expectFacilities(page, [
     'Sala de tenis Nr. 3',
@@ -121,7 +121,8 @@ test('„Doar săli disponibile azi” ascunde sălile fără intervale', async 
   const card = page.getByRole('article').filter({hasText: closedFacility});
   await expect(card).toContainText('Ocupat azi');
 
-  // Așteptăm răspunsul: în timpul încărcării nu se vede nicio sală.
+  // În timpul încărcării rămân cardurile vechi (estompate); așteptăm
+  // răspunsul, adică dispariția sălii din listă.
   const onlyToday = page.getByLabel('Doar săli disponibile azi');
   await onlyToday.check();
   await expect(page.getByText('Se încarcă sălile…')).toHaveCount(0);

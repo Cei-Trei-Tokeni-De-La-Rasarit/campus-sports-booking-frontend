@@ -574,7 +574,35 @@
   font-weight: 600;
 }
 
-.catalog-filter input,
+/* Pe ecrane late filtrele stau toate în bară, iar butonul „Filtre” lipsește;
+   pe telefon (vezi @media jos) panoul se deschide din buton. */
+.catalog-filters-toggle {
+  display: none;
+}
+
+.catalog-filters-panel {
+  display: contents;
+}
+
+.catalog-filters-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-on-primary);
+  background-color: var(--color-primary);
+  border-radius: 10px;
+}
+
+.catalog-filters-toggle[aria-expanded='true'] {
+  border-color: var(--color-primary);
+}
+
+.catalog-filter input:not([type='checkbox']),
 .catalog-filter select {
   padding: 12px;
   font: inherit;
@@ -630,6 +658,41 @@
   cursor: pointer;
 }
 
+.catalog-results {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: opacity 0.15s;
+}
+
+/* Rezultatele vechi rămân vizibile, estompate, până vin cele noi. */
+.catalog-results-loading {
+  opacity: 0.6;
+}
+
+.catalog-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 24px;
+  text-align: center;
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: 12px;
+}
+
+.catalog-empty-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.catalog-empty .empty-state {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
 .catalog-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -646,14 +709,21 @@
   border-radius: 12px;
 }
 
-.catalog-card-photo {
+.catalog-card-band {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 200px;
-  font-size: 13px;
-  color: var(--color-text-muted);
-  background-color: var(--color-surface-muted);
+  flex-shrink: 0;
+  align-items: flex-end;
+  height: 96px;
+  padding: 20px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.25) 0 8px,
+    transparent 8px 16px
+  );
   border-radius: 8px;
 }
 
@@ -690,6 +760,7 @@
 
 .catalog-card-button {
   display: block;
+  margin-top: auto;
   padding: 11px 20px;
   text-align: center;
   text-decoration: none;
@@ -1888,10 +1959,39 @@ button.notification-content {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .catalog-filters {
+    gap: 12px;
+    padding: 12px 16px;
+  }
+
+  .catalog-filters-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .catalog-filters-panel {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .catalog-filters-panel-open {
+    display: flex;
+  }
+
   .catalog-filter,
-  .catalog-filter input,
+  .catalog-filter input:not([type='checkbox']),
   .catalog-filter select {
     width: 100%;
+  }
+
+  .catalog-filter:not(.catalog-filter-today) {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 

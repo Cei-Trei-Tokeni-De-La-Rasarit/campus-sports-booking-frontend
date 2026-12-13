@@ -1,10 +1,12 @@
 import {Link} from 'react-router';
 
 import {describeSchedule} from '../utils/schedule.js';
+import {getSportStyle} from '../utils/sportStyle.js';
 
 /**
- * Cardul unei săli din catalog: fotografia, numele, disponibilitatea de azi,
- * detaliile, descrierea (dacă există), programul și butonul spre calendar.
+ * Cardul unei săli din catalog: banda cu numele sportului, numele,
+ * disponibilitatea de azi, detaliile, descrierea (dacă există), programul și
+ * butonul spre calendar.
  * @param {Object} props
  * @param {Object} props.facility
  * @param {Object=} props.schedule Programul din API; lipsește cât timp se
@@ -13,10 +15,19 @@ import {describeSchedule} from '../utils/schedule.js';
  *     liber care nu a început.
  */
 export function CatalogCard({facility, schedule, isAvailableToday}) {
+  const sportStyle = getSportStyle(facility.sport);
+
   return (
     <article className="catalog-card">
-      {/* API-ul nu are încă fotografii, așa că păstrăm locul din prototip. */}
-      <div className="catalog-card-photo">Fotografie – {facility.sport}</div>
+      {/* API-ul nu are încă fotografii; banda e decorativă, sportul apare
+          și în detalii. */}
+      <div
+        className="catalog-card-band"
+        style={{backgroundColor: sportStyle.color, color: sportStyle.ink}}
+        aria-hidden="true"
+      >
+        {facility.sport}
+      </div>
 
       <div className="catalog-card-title">
         <h2>{facility.nume}</h2>

@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {NavLink, useLocation, useNavigate} from 'react-router';
+import {Link, NavLink, useLocation, useNavigate} from 'react-router';
 
 import {
   NOTIFICATIONS_CHANGED,
@@ -68,6 +68,32 @@ function NotificationBell({userId}) {
   );
 }
 
+// Subpaginile care țin de o pagină din meniu (KAN-158): calendarul,
+// confirmarea și lista de așteptare țin de „Catalog”; regulamentul și
+// mentenanța unei săli, de „Facilități”.
+const CATALOG_PAGES =
+  /^\/(catalog|facilitati\/[^/]+\/(calendar|rezervare|lista-asteptare)(\/.*)?)$/;
+const FACILITY_PAGES = /^\/facilitati(\/[^/]+\/(regulament|mentenanta))?$/;
+
+/**
+ * Un link din meniu marcat activ pe pagina lui și pe subpaginile ei.
+ * @param {Object} props
+ * @param {string} props.to
+ * @param {boolean} props.isActive
+ * @param {React.ReactNode} props.children
+ */
+function SectionLink({to, isActive, children}) {
+  return (
+    <Link
+      to={to}
+      className={isActive ? 'header-link active' : 'header-link'}
+      aria-current={isActive ? 'page' : undefined}
+    >
+      {children}
+    </Link>
+  );
+}
+
 /**
  * Bara de navigare din partea de sus a aplicației. Pe ecrane înguste,
  * linkurile utilizatorului autentificat stau într-un meniu deschis din
@@ -129,19 +155,25 @@ export function Header() {
         </button>
       )}
       <nav id="header-nav" className="header-nav">
-        <NavLink to="/catalog" className="header-link">
+        <SectionLink
+          to="/catalog"
+          isActive={CATALOG_PAGES.test(location.pathname)}
+        >
           Catalog
-        </NavLink>
+        </SectionLink>
         {user && (
           <NavLink to="/rezervari" className="header-link">
             Rezervările mele
           </NavLink>
         )}
         {user && FACILITY_ADMIN_ROLES.includes(user.rol) && (
-          // end: nu marca „Facilități” activ și pe paginile de calendar.
-          <NavLink to="/facilitati" end className="header-link">
+          // Calendarul unei săli ține de „Catalog”, nu de „Facilități”.
+          <SectionLink
+            to="/facilitati"
+            isActive={FACILITY_PAGES.test(location.pathname)}
+          >
             Facilități
-          </NavLink>
+          </SectionLink>
         )}
         {user && FACILITY_ADMIN_ROLES.includes(user.rol) && (
           <NavLink to="/feedback-primit" className="header-link">

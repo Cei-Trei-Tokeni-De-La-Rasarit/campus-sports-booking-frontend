@@ -123,6 +123,9 @@ export function CalendarPage() {
   return (
     <main className="calendar-page">
       <div className="calendar-title">
+        <Link to="/catalog" className="back-link">
+          ← Catalog
+        </Link>
         <h1>
           {isFacilityLoading ? '' : `${facility.data.nume} – `}Calendar
           disponibilitate

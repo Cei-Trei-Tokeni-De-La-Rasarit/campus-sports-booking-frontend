@@ -237,6 +237,13 @@ export function FacilityForm({
 
       {facility && onDelete && (
         <div className="facility-delete">
+          <h3>Ștergerea sălii</h3>
+          {!isConfirmingDelete && (
+            <p className="facility-delete-text">
+              Ștergerea e definitivă. O sală cu rezervări poate fi doar
+              dezactivată.
+            </p>
+          )}
           {isConfirmingDelete ? (
             <div role="group" aria-label="Confirmare ștergere">
               <p className="my-booking-question">

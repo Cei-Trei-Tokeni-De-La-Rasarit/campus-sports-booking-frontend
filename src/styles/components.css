@@ -138,6 +138,33 @@
   color: var(--color-text-muted);
 }
 
+/* „Fără recenzii încă” din Feedback primit: card cu sălile ca etichete. */
+.unreviewed-card h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.unreviewed-card p {
+  margin: 0 0 12px;
+  color: var(--color-text-muted);
+}
+
+.unreviewed-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.unreviewed-list li {
+  padding: 4px 10px;
+  font-size: 13px;
+  background-color: var(--color-surface-muted);
+  border-radius: 999px;
+}
+
 /* Formular */
 .facility-form {
   margin-bottom: 32px;
@@ -211,9 +238,17 @@
 
 /* Zona de ștergere de la finalul formularului de editare. */
 .facility-delete {
-  padding-top: 20px;
+  padding: 16px 20px;
   margin-top: 24px;
-  border-top: 1px solid var(--color-border);
+  background-color: var(--color-danger-surface);
+  border: 1px solid var(--color-danger-border);
+  border-radius: 12px;
+}
+
+.facility-delete h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .facility-delete p {
@@ -348,14 +383,19 @@
 /* Administratorul are patru butoane; pe un card îngust, ultimele trec pe
    rândul următor în loc să iasă din card. */
 .facility-card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
   margin-top: auto;
 }
 
+/* „Editează” ocupă tot primul rând; celelalte două împart al doilea. */
+.facility-card-actions > :first-child {
+  grid-column: 1 / -1;
+}
+
 .facility-card-actions .button {
-  flex: 1;
+  min-height: 44px;
   padding-right: 12px;
   padding-left: 12px;
   white-space: nowrap;
@@ -474,9 +514,20 @@
     overflow-wrap: anywhere;
   }
 
+  .users-table td[data-label] {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  /* Insigna rolului își păstrează lățimea, nu se întinde pe coloană. */
+  .users-table td[data-label] > .role-badge {
+    justify-self: start;
+  }
+
   .users-table td[data-label]::before {
-    display: block;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--color-text-muted);
     content: attr(data-label);

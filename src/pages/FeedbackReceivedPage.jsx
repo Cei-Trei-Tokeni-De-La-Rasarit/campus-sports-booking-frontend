@@ -207,10 +207,15 @@ export function FeedbackReceivedPage() {
         )}
         {facilitySections}
         {unreviewed.length > 0 && (
-          <p className="empty-state">
-            Fără recenzii încă:{' '}
-            {unreviewed.map(({facility}) => facility.nume).join(', ')}.
-          </p>
+          <section className="card unreviewed-card">
+            <h2>Fără recenzii încă</h2>
+            <p>Recenziile apar aici după ce studenții folosesc sala.</p>
+            <ul className="unreviewed-list">
+              {unreviewed.map(({facility}) => (
+                <li key={facility.id}>{facility.nume}</li>
+              ))}
+            </ul>
+          </section>
         )}
       </>
     );

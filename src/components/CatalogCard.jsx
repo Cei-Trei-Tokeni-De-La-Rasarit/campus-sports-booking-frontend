@@ -4,7 +4,7 @@ import {describeSchedule} from '../utils/schedule.js';
 import {getSportStyle} from '../utils/sportStyle.js';
 
 /**
- * Cardul unei săli din catalog: banda colorată a sportului, numele,
+ * Cardul unei săli din catalog: banda cu numele sportului, numele,
  * disponibilitatea de azi, detaliile, descrierea (dacă există), programul și
  * butonul spre calendar.
  * @param {Object} props
@@ -23,10 +23,10 @@ export function CatalogCard({facility, schedule, isAvailableToday}) {
           și în detalii. */}
       <div
         className="catalog-card-band"
-        style={{backgroundColor: sportStyle.color}}
+        style={{backgroundColor: sportStyle.color, color: sportStyle.ink}}
         aria-hidden="true"
       >
-        {sportStyle.icon}
+        {facility.sport}
       </div>
 
       <div className="catalog-card-title">

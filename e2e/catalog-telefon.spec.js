@@ -27,19 +27,19 @@ test.describe('pe telefon (375x812)', () => {
   }) => {
     await page.goto('/catalog');
     const toggle = page.getByRole('button', {name: /^Filtre/});
-    await expect(toggle).toHaveText('Filtre');
+    await expect(toggle).toHaveAccessibleName('Filtre');
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await page.getByLabel('Sport:').selectOption('Fotbal');
-    await expect(toggle).toHaveText('Filtre (1)');
+    await expect(toggle).toHaveAccessibleName('Filtre (1)');
     await expect(
       page.getByRole('article').getByRole('heading', {level: 2}),
     ).toHaveText(['Teren sintetic 1']);
 
     await page.getByLabel('Doar săli disponibile azi').check();
-    await expect(toggle).toHaveText('Filtre (2)');
+    await expect(toggle).toHaveAccessibleName('Filtre (2)');
   });
 
   test('„Resetează filtrele” readuce lista completă', async ({page}) => {
@@ -57,9 +57,9 @@ test.describe('pe telefon (375x812)', () => {
     ).toHaveText(ALL_FACILITIES);
     await expect(page.getByLabel('Sport:')).toHaveValue('');
     await expect(page.getByLabel('Capacitate:')).toHaveValue('');
-    await expect(page.getByRole('button', {name: /^Filtre/})).toHaveText(
-      'Filtre',
-    );
+    await expect(
+      page.getByRole('button', {name: /^Filtre/}),
+    ).toHaveAccessibleName('Filtre');
   });
 });
 

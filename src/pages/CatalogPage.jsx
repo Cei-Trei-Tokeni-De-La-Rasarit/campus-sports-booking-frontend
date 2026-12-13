@@ -148,6 +148,7 @@ export function CatalogPage() {
 
           {!result.error && sortedFacilities.length === 0 && (
             <div className="catalog-empty">
+              <p className="catalog-empty-title">Nicio sală găsită</p>
               <p className="empty-state">
                 Nu există săli care să corespundă filtrelor alese.
               </p>

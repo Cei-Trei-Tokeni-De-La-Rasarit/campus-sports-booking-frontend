@@ -1,20 +1,19 @@
-// Pictograma și culoarea benzii de pe cardul catalogului, pentru sporturile
-// cunoscute (cheia: numele sportului cu litere mici).
+// Culoarea benzii (fundal pastel) și a textului de pe ea (ton închis al
+// aceleiași nuanțe, contrast peste 4,5:1) pentru sporturile cunoscute
+// (cheia: numele sportului cu litere mici).
 const SPORT_STYLES = {
-  tenis: {icon: '🎾', color: '#dcedc8'},
-  fotbal: {icon: '⚽', color: '#d7ecd9'},
-  fitness: {icon: '🏋️', color: '#f8d9d4'},
-  baschet: {icon: '🏀', color: '#fde0c2'},
-  înot: {icon: '🏊', color: '#cfe8f7'},
+  tenis: {color: '#dcedc8', ink: '#33510f'},
+  fotbal: {color: '#d7ecd9', ink: '#1b5227'},
+  fitness: {color: '#f8d9d4', ink: '#7a2418'},
+  baschet: {color: '#fde0c2', ink: '#7a3a05'},
+  înot: {color: '#cfe8f7', ink: '#0d4a73'},
 };
 
-const DEFAULT_ICON = '🏅';
-
 /**
- * Pictograma și culoarea de fundal pentru un sport. Sporturile necunoscute
- * primesc o culoare stabilă, calculată din nume.
+ * Culoarea de fundal și culoarea textului pentru banda unui sport. Sporturile
+ * necunoscute primesc culori stabile, calculate din nume.
  * @param {string} sport
- * @return {{icon: string, color: string}}
+ * @return {{color: string, ink: string}}
  */
 export function getSportStyle(sport) {
   const name = sport.trim().toLowerCase();
@@ -25,5 +24,5 @@ export function getSportStyle(sport) {
   for (const character of name) {
     hash = (hash * 31 + character.codePointAt(0)) % 360;
   }
-  return {icon: DEFAULT_ICON, color: `hsl(${hash} 60% 88%)`};
+  return {color: `hsl(${hash} 60% 90%)`, ink: `hsl(${hash} 55% 25%)`};
 }

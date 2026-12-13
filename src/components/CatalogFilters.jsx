@@ -68,9 +68,28 @@ export function CatalogFilters({filters, sports, onChange}) {
         className="button button-secondary catalog-filters-toggle"
         aria-expanded={isOpen}
         aria-controls="catalog-filters-panel"
+        aria-label={activeCount > 0 ? `Filtre (${activeCount})` : 'Filtre'}
         onClick={() => setIsOpen((current) => !current)}
       >
-        {activeCount > 0 ? `Filtre (${activeCount})` : 'Filtre'}
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 4h18l-7 8.5V19l-4 2v-8.5z" />
+        </svg>
+        Filtre
+        {activeCount > 0 && (
+          <span className="catalog-filters-badge" aria-hidden="true">
+            {activeCount}
+          </span>
+        )}
       </button>
 
       <div

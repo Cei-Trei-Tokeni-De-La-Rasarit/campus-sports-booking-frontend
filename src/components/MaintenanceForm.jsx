@@ -1,5 +1,6 @@
 import {Link} from 'react-router';
 
+import {useFocusFirstInvalid} from '../hooks/useFocusFirstInvalid.js';
 import {affectedBookingsWarning} from '../utils/maintenance.js';
 
 /**
@@ -64,15 +65,23 @@ export function MaintenanceForm({
   onConfirm,
   onCancelConfirm,
 }) {
+  const [formRef, focusFirstInvalid] = useFocusFirstInvalid();
+
   function handleSubmit(event) {
     event.preventDefault();
+    focusFirstInvalid();
     onSubmit();
   }
 
   const fieldProps = {values, errors, onChange};
 
   return (
-    <form className="card maintenance-form" onSubmit={handleSubmit} noValidate>
+    <form
+      ref={formRef}
+      className="card maintenance-form"
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <h2>Detalii mentenanță</h2>
 
       <fieldset className="maintenance-fields" disabled={isBusy}>

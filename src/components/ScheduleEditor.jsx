@@ -68,6 +68,9 @@ export function ScheduleEditor({value, errors, onChange}) {
                     }
                     aria-label={`Ora de deschidere, ${name}`}
                     aria-invalid={Boolean(error)}
+                    aria-describedby={
+                      error ? `schedule-error-${day.weekday}` : undefined
+                    }
                     required
                   />
                   <span aria-hidden="true">–</span>
@@ -79,13 +82,23 @@ export function ScheduleEditor({value, errors, onChange}) {
                     }
                     aria-label={`Ora de închidere, ${name}`}
                     aria-invalid={Boolean(error)}
+                    aria-describedby={
+                      error ? `schedule-error-${day.weekday}` : undefined
+                    }
                     required
                   />
                 </div>
               ) : (
                 <span className="schedule-day-closed">Închis</span>
               )}
-              {error && <span className="field-error">{error}</span>}
+              {error && (
+                <span
+                  id={`schedule-error-${day.weekday}`}
+                  className="field-error"
+                >
+                  {error}
+                </span>
+              )}
             </div>
           );
         })}

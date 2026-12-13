@@ -5,6 +5,11 @@ const DAY_MONTH = new Intl.DateTimeFormat('ro-RO', {
   day: 'numeric',
   month: 'long',
 });
+const SPOKEN_DATE = new Intl.DateTimeFormat('ro-RO', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
 const MONTH = new Intl.DateTimeFormat('ro-RO', {month: 'long'});
 const WEEKDAY = new Intl.DateTimeFormat('ro-RO', {weekday: 'long'});
 
@@ -63,6 +68,16 @@ export function formatDayMonth(date) {
 }
 
 /**
+ * Data unui slot în cuvinte, pentru cititoarele de ecran: „duminică, 13
+ * decembrie”.
+ * @param {string} isoDate „AAAA-LL-ZZ”.
+ * @return {string}
+ */
+export function formatSpokenDate(isoDate) {
+  return SPOKEN_DATE.format(fromIsoDate(isoDate));
+}
+
+/**
  * Ora fără zero în față, ca în prototip: „09:00” devine „9:00”.
  * @param {string} time
  * @return {string}
@@ -117,6 +132,18 @@ export const CANCELLATION_NOTICE_HOURS = 24;
  */
 export function canBeCancelled(slot, now) {
   return slotStart(slot) - now >= CANCELLATION_NOTICE_HOURS * 60 * 60 * 1000;
+}
+
+/**
+ * Momentul până la care rezervarea slotului se mai poate anula: cu 24 de
+ * ore înainte de începutul lui.
+ * @param {{data: string, ora_start: string}} slot
+ * @return {Date}
+ */
+export function cancellationDeadline(slot) {
+  return new Date(
+    slotStart(slot).getTime() - CANCELLATION_NOTICE_HOURS * 60 * 60 * 1000,
+  );
 }
 
 /**

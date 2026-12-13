@@ -41,6 +41,21 @@ export function isoDateIn(days) {
 }
 
 /**
+ * Data în cuvinte, ca în etichetele din calendar, de exemplu
+ * „duminică, 13 decembrie”.
+ * @param {string} isoDate AAAA-LL-ZZ.
+ * @return {string}
+ */
+export function spokenDate(isoDate) {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString('ro-RO', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+}
+
+/**
  * Textul cu ziua din capul coloanei din calendar, de exemplu „25 noiembrie”.
  * @param {string} isoDate
  * @return {string}
@@ -94,7 +109,7 @@ export async function openCalendarOnDay(page, facility, day, hours) {
     await waitForWeek(page);
   }
   return page.getByRole('link', {
-    name: `Rezervă intervalul ${hours} din ${day}`,
+    name: `Rezervă intervalul ${hours} din ${spokenDate(day)}`,
   });
 }
 

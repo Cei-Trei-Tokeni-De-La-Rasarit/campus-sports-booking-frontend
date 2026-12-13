@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {NavLink, useLocation, useNavigate} from 'react-router';
 
 import {
@@ -80,6 +80,32 @@ export function Header() {
   // Pagina pe care s-a deschis meniul: la orice navigare se închide singur.
   const [menuKey, setMenuKey] = useState(null);
   const isMenuOpen = menuKey === location.key;
+  const headerRef = useRef(null);
+  const menuButtonRef = useRef(null);
+
+  // Cât timp meniul e deschis: Escape și un click în afara barei îl închid.
+  useEffect(() => {
+    if (!isMenuOpen) {
+      return undefined;
+    }
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        setMenuKey(null);
+        menuButtonRef.current?.focus();
+      }
+    }
+    function handlePointerDown(event) {
+      if (!headerRef.current?.contains(event.target)) {
+        setMenuKey(null);
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handlePointerDown);
+    };
+  }, [isMenuOpen]);
 
   // După ieșire, utilizatorul ajunge în catalog, care nu cere cont.
   function handleSignOut() {
@@ -88,10 +114,11 @@ export function Header() {
   }
 
   return (
-    <header className="header">
+    <header className="header" ref={headerRef}>
       <span className="header-logo">CAMPUS SPORT</span>
       {user && (
         <button
+          ref={menuButtonRef}
           type="button"
           className="header-button header-menu-button"
           aria-expanded={isMenuOpen}

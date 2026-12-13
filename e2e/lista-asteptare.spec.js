@@ -8,6 +8,7 @@ import {
   bookSlot,
   isoDateIn,
   logIn,
+  spokenDate,
 } from './helpers.js';
 
 // Peste 6 zile, nicio altă suită nu folosește sala de tenis.
@@ -39,7 +40,7 @@ async function openWaitlist(page, hours) {
   await page.goto(`/facilitati/${FACILITY_ID}/calendar`);
   await expect(page.getByRole('table')).toBeVisible();
   const link = page.getByRole('link', {
-    name: `Intră pe lista de așteptare pentru ${hours} din ${DAY}`,
+    name: `Intră pe lista de așteptare pentru ${hours} din ${spokenDate(DAY)}`,
   });
   // Ziua poate cădea în săptămâna următoare.
   if ((await link.count()) === 0) {
@@ -184,7 +185,7 @@ test('fără cont, linkul din calendar duce la autentificare și înapoi', async
   await page.goto(`/facilitati/${FACILITY_ID}/calendar`);
   await expect(page.getByRole('table')).toBeVisible();
   const link = page.getByRole('link', {
-    name: `Intră pe lista de așteptare pentru ${hours} din ${tomorrow}`,
+    name: `Intră pe lista de așteptare pentru ${hours} din ${spokenDate(tomorrow)}`,
   });
   if ((await link.count()) === 0) {
     await page.getByRole('button', {name: /Săptămâna următoare/}).click();
@@ -211,7 +212,7 @@ test('pentru propria rezervare, pagina nu oferă înscrierea', async ({page}) =>
   await page.goto(`/facilitati/${FACILITY_ID}/calendar`);
   await expect(page.getByRole('table')).toBeVisible();
   const link = page.getByRole('link', {
-    name: `Intră pe lista de așteptare pentru ${hours} din ${tomorrow}`,
+    name: `Intră pe lista de așteptare pentru ${hours} din ${spokenDate(tomorrow)}`,
   });
   if ((await link.count()) === 0) {
     await page.getByRole('button', {name: /Săptămâna următoare/}).click();

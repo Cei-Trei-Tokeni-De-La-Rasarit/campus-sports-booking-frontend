@@ -6,9 +6,15 @@ import {CalendarViewControls} from '../components/CalendarViewControls.jsx';
 import {FacilityReviews} from '../components/FacilityReviews.jsx';
 import {WeekCalendar} from '../components/WeekCalendar.jsx';
 import {useCalendarView} from '../hooks/useCalendarView.js';
+import {useFirstFreeDay} from '../hooks/useFirstFreeDay.js';
 import {useWeekSlots} from '../hooks/useWeekSlots.js';
 import {describeSchedule} from '../utils/schedule.js';
-import {formatDayMonth, formatRange, weekdayName} from '../utils/week.js';
+import {
+  formatDayMonth,
+  formatRange,
+  toIsoDate,
+  weekdayName,
+} from '../utils/week.js';
 
 // Un id de facilitate e un număr întreg pozitiv; altfel nu trimitem cererea.
 const VALID_ID = /^[1-9]\d{0,9}$/;
@@ -49,6 +55,23 @@ export function CalendarPage() {
   } = useWeekSlots(isValidId ? id : null, undefined, REFRESH_MS);
   const calendarView = useCalendarView(days, showWeekOf);
   const {isDayView, day, dayIso} = calendarView;
+  const firstFreeDay = useFirstFreeDay(isValidId ? id : null);
+  // Ziua pe care s-a deschis deja calendarul, ca saltul să se facă o
+  // singură dată pentru fiecare sală.
+  const [openedOn, setOpenedOn] = useState(null);
+  const firstFreeIso = firstFreeDay ? toIsoDate(firstFreeDay) : null;
+
+  // Calendarul se deschide pe prima zi cu un interval liber (KAN-156): seara,
+  // după ultimul interval, se vede direct ziua următoare. Starea se schimbă
+  // în timpul randării (modelul recomandat de React pentru ajustări după
+  // date noi), o singură dată pentru fiecare sală.
+  const openKey = `${id}|${firstFreeIso}`;
+  if (firstFreeIso && openedOn !== openKey) {
+    setOpenedOn(openKey);
+    if (firstFreeIso !== toIsoDate(new Date())) {
+      calendarView.showDay(firstFreeDay);
+    }
+  }
 
   useEffect(() => {
     if (!isValidId) {
@@ -135,7 +158,9 @@ export function CalendarPage() {
       <div className="calendar-legend">
         Legendă:
         <span className="availability availability-free">Liber</span>
-        <span className="availability availability-busy">Ocupat</span>
+        <span className="availability availability-busy">
+          Ocupat (intră pe lista de așteptare)
+        </span>
         <span className="availability availability-blocked">
           Blocat (mentenanță)
         </span>
@@ -171,7 +196,8 @@ export function CalendarPage() {
       )}
 
       <p className="calendar-note">
-        Intervalele ocupate sau blocate pentru mentenanță nu pot fi rezervate.
+        Pentru un interval ocupat care nu a început, te poți înscrie pe lista de
+        așteptare. Intervalele blocate pentru mentenanță nu pot fi rezervate.
       </p>
 
       <FacilityReviews facilityId={id} />

@@ -33,10 +33,10 @@ export function CatalogCard({facility, schedule, isAvailableToday}) {
         <h2>{facility.nume}</h2>
         <span
           className={`availability ${
-            isAvailableToday ? 'availability-free' : 'availability-busy'
+            isAvailableToday ? 'availability-free' : 'availability-none'
           }`}
         >
-          {isAvailableToday ? 'Liber azi' : 'Ocupat azi'}
+          {isAvailableToday ? 'Liber azi' : 'Nimic liber azi'}
         </span>
       </div>
 

@@ -39,6 +39,8 @@ function SelectableCell({slot, isSelected, onSelect}) {
  * Celula unui slot: culoarea și textul după stare.
  * @param {Object} props
  * @param {?Object} props.slot Slotul sau null dacă nu există interval aici.
+ * @param {{data: string, ora_start: string}} props.cell Ziua și ora de
+ *     început a celulei, pentru celulele fără interval.
  * @param {Date} props.now
  * @param {?function(Object): void} props.onSelect La reprogramare și la
  *     mentenanță: primește slotul ales; fără ea, un slot liber duce la
@@ -49,6 +51,7 @@ function SelectableCell({slot, isSelected, onSelect}) {
  */
 function SlotCell({
   slot,
+  cell,
   now,
   onSelect,
   canSelectBusy,
@@ -56,7 +59,13 @@ function SlotCell({
   currentSlotId,
 }) {
   if (!slot) {
-    return <td />;
+    // O celulă goală din trecut apare tot „Încheiat”, ca zilele trecute să
+    // nu arate ca locuri albe (KAN-156).
+    return hasStarted(cell, now) ? (
+      <td className="calendar-cell-past">Încheiat</td>
+    ) : (
+      <td />
+    );
   }
   if (slot.id === currentSlotId) {
     return <td className="calendar-cell-current">Rezervarea ta</td>;
@@ -86,6 +95,7 @@ function SlotCell({
             aria-label={`Intră pe lista de așteptare pentru ${hours} din ${formatSpokenDate(slot.data)}`}
           >
             Ocupat
+            <span className="calendar-cell-note">intră pe listă</span>
           </Link>
         </td>
       );
@@ -202,6 +212,7 @@ export function WeekCalendar({
                       `${toIsoDate(day)}|${interval.ora_start}|${interval.ora_sfarsit}`,
                     ) ?? null
                   }
+                  cell={{data: toIsoDate(day), ora_start: interval.ora_start}}
                   now={now}
                   onSelect={onSelect}
                   canSelectBusy={canSelectBusy}

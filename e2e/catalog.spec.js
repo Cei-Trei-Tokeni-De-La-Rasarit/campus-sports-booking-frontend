@@ -102,7 +102,7 @@ test('sălile se ordonează după nume și după capacitate', async ({page}) => 
 test('„Doar săli disponibile azi” ascunde sălile fără intervale', async ({
   page,
 }) => {
-  // O sală fără nicio zi deschisă nu are intervale, deci e „Ocupat azi” la
+  // O sală fără nicio zi deschisă nu are intervale, deci e „Nimic liber azi” la
   // orice oră rulează testul.
   const closedFacility = 'Sală fără program';
   await logIn(page, ACCOUNTS.administrator);
@@ -119,7 +119,7 @@ test('„Doar săli disponibile azi” ascunde sălile fără intervale', async 
 
   await page.getByRole('link', {name: 'Catalog'}).click();
   const card = page.getByRole('article').filter({hasText: closedFacility});
-  await expect(card).toContainText('Ocupat azi');
+  await expect(card).toContainText('Nimic liber azi');
 
   // În timpul încărcării rămân cardurile vechi (estompate); așteptăm
   // răspunsul, adică dispariția sălii din listă.
@@ -127,7 +127,7 @@ test('„Doar săli disponibile azi” ascunde sălile fără intervale', async 
   await onlyToday.check();
   await expect(page.getByText('Se încarcă sălile…')).toHaveCount(0);
   await expect(card).toHaveCount(0);
-  await expect(page.getByText('Ocupat azi')).toHaveCount(0);
+  await expect(page.getByText('Nimic liber azi')).toHaveCount(0);
 
   await onlyToday.uncheck();
   await expect(card).toBeVisible();

@@ -890,7 +890,7 @@
   border-radius: 8px;
 }
 
-/* Eticheta „Liber azi” / „Ocupat azi” */
+/* Eticheta „Liber azi” / „Nimic liber azi” */
 .availability {
   flex-shrink: 0;
   padding: 4px 10px;
@@ -985,10 +985,46 @@
   gap: 4px;
 }
 
+/* Banda cu următoarele 7 zile din vederea pe zi (KAN-156). */
+.calendar-day-strip {
+  display: flex;
+  flex-basis: 100%;
+  gap: 6px;
+}
+
+.calendar-day-strip-button {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 2px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.calendar-day-strip-weekday {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.calendar-day-strip-button[aria-pressed='true'],
 .calendar-view-switch [aria-pressed='true'] {
   color: var(--color-surface);
   background-color: var(--color-primary);
   border-color: var(--color-primary);
+}
+
+.calendar-day-strip-button[aria-pressed='true'] .calendar-day-strip-weekday {
+  color: inherit;
 }
 
 /* Vederea pe zi: o singură coloană, care încape și pe telefon. */
@@ -1810,7 +1846,10 @@ button.notification-content {
   padding: 0;
 }
 
-.availability-done {
+/* „Nimic liber azi” din catalog (KAN-156): ton neutru, nu „ocupat”, pentru
+   că după ora de închidere nimic nu e rezervat. */
+.availability-done,
+.availability-none {
   color: var(--color-text-muted);
   background-color: var(--color-surface-muted);
   border-color: var(--color-border);

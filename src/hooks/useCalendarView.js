@@ -23,7 +23,7 @@ function initialView() {
  * Ziua de azi, la ora 00:00.
  * @return {Date}
  */
-function today() {
+export function today() {
   const now = new Date();
   return new Date(now.getFullYear(), now.getMonth(), now.getDate());
 }
@@ -33,8 +33,8 @@ function today() {
  * @param {Array<Date>} days Zilele săptămânii încărcate.
  * @param {function(Date): void} showWeekOf Încarcă săptămâna unei zile.
  * @return {{isDayView: boolean, day: Date, dayIso: string,
- *     showDay: function(Date): void, showWeekView: function(): void,
- *     showDayView: function(): void}}
+ *     showDay: function(Date): void, showToday: function(): void,
+ *     showWeekView: function(): void, showDayView: function(): void}}
  */
 export function useCalendarView(days, showWeekOf) {
   const [view, setView] = useState(initialView);
@@ -51,13 +51,17 @@ export function useCalendarView(days, showWeekOf) {
     showWeekOf(newDay);
   }
 
-  /** Trece pe vederea pe zi, cu o zi din săptămâna afișată. */
+  /**
+   * Trece pe vederea pe zi, cu o zi din săptămâna afișată: ziua aleasă
+   * ultima dată, azi sau prima zi a săptămânii.
+   */
   function showDayView() {
-    const weekStart = startOfWeek(days[0]);
+    const weekStart = toIsoDate(startOfWeek(days[0]));
+    const isInWeek = (date) => toIsoDate(startOfWeek(date)) === weekStart;
     const current = today();
-    const isCurrentWeek =
-      toIsoDate(startOfWeek(current)) === toIsoDate(weekStart);
-    setDay(isCurrentWeek ? current : weekStart);
+    if (!isInWeek(day)) {
+      setDay(isInWeek(current) ? current : startOfWeek(days[0]));
+    }
     setView(DAY_VIEW);
   }
 
@@ -66,6 +70,8 @@ export function useCalendarView(days, showWeekOf) {
     day,
     dayIso: toIsoDate(day),
     showDay,
+    // „Azi” (KAN-156): ziua de azi, în vederea activă.
+    showToday: () => showDay(today()),
     showWeekView: () => setView(WEEK_VIEW),
     showDayView,
   };

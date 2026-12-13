@@ -371,8 +371,8 @@ function BookingActions({booking, onCancel}) {
   if (!canBeCancelled(booking.slot, new Date())) {
     return (
       <p className="my-booking-hint">
-        Se poate anula sau reprograma până cu {CANCELLATION_NOTICE_HOURS} de ore
-        înainte.
+        Nu mai poate fi anulată sau reprogramată: începe în mai puțin de{' '}
+        {CANCELLATION_NOTICE_HOURS} de ore.
       </p>
     );
   }

@@ -1,11 +1,14 @@
-import {useEffect, useState} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 import {Link, useParams} from 'react-router';
 
 import {
+  cancelMaintenance,
   getFacility,
+  listActiveMaintenance,
   listSlots,
   scheduleMaintenance,
 } from '../api/facilityApi.js';
+import {ActiveMaintenanceList} from '../components/ActiveMaintenanceList.jsx';
 import {MaintenanceForm} from '../components/MaintenanceForm.jsx';
 import {WeekCalendar} from '../components/WeekCalendar.jsx';
 import {WeekNavigation} from '../components/WeekNavigation.jsx';
@@ -16,6 +19,7 @@ import {
   savedMessage,
   slotPeriod,
   toMaintenanceData,
+  unblockedMessage,
   validateMaintenance,
 } from '../utils/maintenance.js';
 import {formatRange} from '../utils/week.js';
@@ -41,6 +45,46 @@ async function loadAffectedCount(facilityId, values) {
 }
 
 /**
+ * Blocările active ale sălii, cu reîncărcare după fiecare schimbare.
+ * @param {number} facilityId
+ * @return {Object}
+ */
+function useActiveMaintenance(facilityId) {
+  const [state, setState] = useState({
+    items: [],
+    isLoading: true,
+    error: '',
+  });
+  const [busyId, setBusyId] = useState(null);
+  const [outcome, setOutcome] = useState({message: '', unblockError: ''});
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    let isCurrent = true;
+    listActiveMaintenance(facilityId)
+      .then(
+        (items) => isCurrent && setState({items, isLoading: false, error: ''}),
+      )
+      .catch(
+        (error) =>
+          isCurrent &&
+          setState({items: [], isLoading: false, error: error.message}),
+      );
+    return () => {
+      isCurrent = false;
+    };
+  }, [facilityId, version]);
+
+  const reload = useCallback(() => setVersion((current) => current + 1), []);
+  const setResult = useCallback(
+    (message, unblockError) => setOutcome({message, unblockError}),
+    [],
+  );
+
+  return {...state, ...outcome, busyId, setBusyId, setResult, reload};
+}
+
+/**
  * Calendarul sălii și formularul de mentenanță, unul lângă altul.
  * @param {Object} props
  * @param {Object} props.facility
@@ -54,6 +98,22 @@ function MaintenancePlanner({facility}) {
   const [isBusy, setIsBusy] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [message, setMessage] = useState('');
+  const active = useActiveMaintenance(facility.id);
+
+  async function handleUnblock(maintenanceId) {
+    active.setBusyId(maintenanceId);
+    active.setResult('', '');
+    try {
+      const result = await cancelMaintenance(facility.id, maintenanceId);
+      active.setResult(unblockedMessage(result.intervale_deblocate), '');
+      reload();
+    } catch (unblockError) {
+      active.setResult('', unblockError.message);
+    } finally {
+      active.setBusyId(null);
+      active.reload();
+    }
+  }
 
   // Orice schimbare cere o confirmare nouă: numărul rezervărilor afectate e
   // valabil doar pentru perioada pentru care a fost calculat.
@@ -97,6 +157,7 @@ function MaintenancePlanner({facility}) {
       setValues(EMPTY_MAINTENANCE);
       setMessage(savedMessage(saved.rezervari_anulate));
       reload();
+      active.reload();
     } catch (confirmError) {
       setSaveError(confirmError.message);
     } finally {
@@ -157,30 +218,42 @@ function MaintenancePlanner({facility}) {
           </p>
         </section>
 
-        <MaintenanceForm
-          values={values}
-          errors={errors}
-          confirmation={confirmation}
-          isBusy={isBusy}
-          onChange={(name, value) => changeValues({[name]: value})}
-          onSubmit={handleSubmit}
-          onConfirm={handleConfirm}
-          onCancelConfirm={() => setConfirmation(null)}
-        >
-          {saveError && (
-            <p className="alert alert-error" role="alert">
-              {saveError}
-            </p>
-          )}
-          {message && (
-            <p className="alert alert-success" role="status">
-              {message}{' '}
-              <Link to={`/facilitati/${facility.id}/calendar`}>
-                Vezi calendarul sălii
-              </Link>
-            </p>
-          )}
-        </MaintenanceForm>
+        <div className="maintenance-side">
+          <MaintenanceForm
+            values={values}
+            errors={errors}
+            confirmation={confirmation}
+            isBusy={isBusy}
+            onChange={(name, value) => changeValues({[name]: value})}
+            onSubmit={handleSubmit}
+            onConfirm={handleConfirm}
+            onCancelConfirm={() => setConfirmation(null)}
+          >
+            {saveError && (
+              <p className="alert alert-error" role="alert">
+                {saveError}
+              </p>
+            )}
+            {message && (
+              <p className="alert alert-success" role="status">
+                {message}{' '}
+                <Link to={`/facilitati/${facility.id}/calendar`}>
+                  Vezi calendarul sălii
+                </Link>
+              </p>
+            )}
+          </MaintenanceForm>
+
+          <ActiveMaintenanceList
+            items={active.items}
+            isLoading={active.isLoading}
+            error={active.error}
+            busyId={active.busyId}
+            message={active.message}
+            unblockError={active.unblockError}
+            onUnblock={handleUnblock}
+          />
+        </div>
       </div>
     </main>
   );

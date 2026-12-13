@@ -143,6 +143,32 @@ export async function scheduleMaintenance(id, data) {
 }
 
 /**
+ * Blocările de mentenanță ale sălii care nu s-au încheiat (manager sau
+ * administrator), ordonate după început.
+ * @param {(number|string)} id
+ * @return {Promise<Array<Object>>}
+ */
+export async function listActiveMaintenance(id) {
+  return request(`${FACILITIES_PATH}/${encodeURIComponent(id)}/mentenanta`);
+}
+
+/**
+ * Anulează o blocare de mentenanță: intervalele ei care nu au început
+ * redevin libere, dar rezervările anulate nu se refac. Întoarce
+ * `{intervale_deblocate}`.
+ * @param {(number|string)} id Sala.
+ * @param {number} maintenanceId
+ * @return {Promise<{intervale_deblocate: number}>}
+ */
+export async function cancelMaintenance(id, maintenanceId) {
+  return request(
+    `${FACILITIES_PATH}/${encodeURIComponent(id)}/mentenanta/` +
+      encodeURIComponent(maintenanceId),
+    {method: 'DELETE'},
+  );
+}
+
+/**
  * Adaugă o facilitate nouă și o întoarce, cu id-ul primit de la server.
  * @param {Object} facility
  * @return {Promise<Object>}

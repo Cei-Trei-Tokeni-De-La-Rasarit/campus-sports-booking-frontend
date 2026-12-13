@@ -1,6 +1,8 @@
 // Regulile și textele pentru programarea mentenanței. Momentele se compară ca
 // text „AAAA-LL-ZZTHH:MM”, în ora României, exact cum le cere API-ul.
 
+import {formatDayMonth, formatTime, fromIsoDate, weekdayName} from './week.js';
+
 // Lungimea maximă a motivului, aceeași ca în backend (KAN-69).
 export const MAX_REASON_LENGTH = 255;
 
@@ -156,4 +158,40 @@ export function savedMessage(count) {
   return count === 1
     ? 'Intervalul a fost blocat. O rezervare a fost anulată, iar clientul a fost notificat.'
     : `Intervalul a fost blocat. ${pluralBookings(count)} au fost anulate, iar clienții au fost notificați.`;
+}
+
+/**
+ * Perioada unei blocări, de exemplu „Miercuri, 2 decembrie, 10:00 – 12:00”
+ * sau, pe mai multe zile, „2 decembrie, 10:00 – 4 decembrie, 12:00”.
+ * @param {{data_start: string, data_sfarsit: string}} maintenance
+ * @return {string}
+ */
+export function formatMaintenancePeriod(maintenance) {
+  const [startDay, startTime] = maintenance.data_start.split('T');
+  const [endDay, endTime] = maintenance.data_sfarsit.split('T');
+  const start = fromIsoDate(startDay);
+  const from = formatTime(startTime.slice(0, 5));
+  const to = formatTime(endTime.slice(0, 5));
+  if (startDay === endDay) {
+    return `${weekdayName(start)}, ${formatDayMonth(start)}, ${from} – ${to}`;
+  }
+  const end = fromIsoDate(endDay);
+  return `${formatDayMonth(start)}, ${from} – ${formatDayMonth(end)}, ${to}`;
+}
+
+/**
+ * Mesajul de după deblocare.
+ * @param {number} count Câte intervale au redevenit libere.
+ * @return {string}
+ */
+export function unblockedMessage(count) {
+  if (count === 0) {
+    return 'Blocarea a fost anulată. Niciun interval viitor nu a fost deblocat.';
+  }
+  const intervals =
+    count === 1
+      ? 'Un interval a redevenit liber'
+      : `${count % 100 === 0 || count % 100 >= 20 ? `${count} de` : count} ` +
+        'intervale au redevenit libere';
+  return `Blocarea a fost anulată. ${intervals}.`;
 }

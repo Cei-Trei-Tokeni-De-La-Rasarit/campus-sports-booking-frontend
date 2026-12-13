@@ -26,7 +26,7 @@ export function FacilityCard({facility, schedule, disabled, onEdit, onDelete}) {
   return (
     <article className="card facility-card">
       <div className="facility-card-header">
-        <h3>{facility.nume}</h3>
+        <h2>{facility.nume}</h2>
         <span className={`status status-${facility.status}`}>
           {STATUS_LABELS[facility.status]}
         </span>

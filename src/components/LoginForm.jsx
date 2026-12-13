@@ -1,6 +1,7 @@
-import {useState} from 'react';
+import {useId, useState} from 'react';
 import {Link} from 'react-router';
 
+import {useFocusFirstInvalid} from '../hooks/useFocusFirstInvalid.js';
 import {validateEmail} from '../utils/validation.js';
 
 /**
@@ -14,6 +15,8 @@ export function LoginForm({onSubmit}) {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const id = useId();
+  const [formRef, focusFirstInvalid] = useFocusFirstInvalid();
 
   function handleChange(event) {
     const {name, value} = event.target;
@@ -30,6 +33,7 @@ export function LoginForm({onSubmit}) {
     };
     setErrors(newErrors);
     setServerError('');
+    focusFirstInvalid();
     if (newErrors.email || newErrors.parola) {
       return;
     }
@@ -43,7 +47,12 @@ export function LoginForm({onSubmit}) {
   }
 
   return (
-    <form className="auth-form" onSubmit={handleSubmit} noValidate>
+    <form
+      ref={formRef}
+      className="auth-form"
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <label className="auth-field">
         E-mail instituțional
         <input
@@ -54,8 +63,13 @@ export function LoginForm({onSubmit}) {
           value={values.email}
           onChange={handleChange}
           aria-invalid={Boolean(errors.email)}
+          aria-describedby={errors.email ? `${id}-email-error` : undefined}
         />
-        {errors.email && <span className="field-error">{errors.email}</span>}
+        {errors.email && (
+          <span id={`${id}-email-error`} className="field-error">
+            {errors.email}
+          </span>
+        )}
       </label>
 
       <label className="auth-field">
@@ -67,8 +81,13 @@ export function LoginForm({onSubmit}) {
           value={values.parola}
           onChange={handleChange}
           aria-invalid={Boolean(errors.parola)}
+          aria-describedby={errors.parola ? `${id}-parola-error` : undefined}
         />
-        {errors.parola && <span className="field-error">{errors.parola}</span>}
+        {errors.parola && (
+          <span id={`${id}-parola-error`} className="field-error">
+            {errors.parola}
+          </span>
+        )}
       </label>
       <Link to="/resetare-parola" className="auth-forgot">
         Ai uitat parola?

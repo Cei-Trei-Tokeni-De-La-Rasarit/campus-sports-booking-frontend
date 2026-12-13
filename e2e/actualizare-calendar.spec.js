@@ -9,6 +9,7 @@ import {
   isoDateIn,
   logIn,
   openCalendarOnDay,
+  spokenDate,
 } from './helpers.js';
 
 const FACILITY = 'Teren baschet';
@@ -25,7 +26,7 @@ const UPDATE_FAILED = 'Calendarul nu s-a putut actualiza';
  */
 function busySlot(page, hours) {
   return page.getByRole('link', {
-    name: `Intră pe lista de așteptare pentru ${hours} din ${DAY}`,
+    name: `Intră pe lista de așteptare pentru ${hours} din ${spokenDate(DAY)}`,
   });
 }
 

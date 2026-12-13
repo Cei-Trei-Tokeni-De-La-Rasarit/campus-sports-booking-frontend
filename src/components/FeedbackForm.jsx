@@ -1,5 +1,7 @@
 import {useState} from 'react';
 
+import {useFocusFirstInvalid} from '../hooks/useFocusFirstInvalid.js';
+
 // Lungimea maximă a comentariului, aceeași ca în backend (KAN-66).
 export const MAX_COMMENT_LENGTH = 1000;
 const RATINGS = [1, 2, 3, 4, 5];
@@ -48,11 +50,13 @@ export function FeedbackForm({
   const [rating, setRating] = useState(review?.nota ?? null);
   const [comment, setComment] = useState(review?.comentariu ?? '');
   const [errors, setErrors] = useState({});
+  const [formRef, focusFirstInvalid] = useFocusFirstInvalid();
 
   function handleSubmit(event) {
     event.preventDefault();
     const newErrors = validateFeedback(rating, comment);
     setErrors(newErrors);
+    focusFirstInvalid();
     if (Object.keys(newErrors).length > 0) {
       return;
     }
@@ -61,9 +65,15 @@ export function FeedbackForm({
   }
 
   return (
-    <form className="feedback-form" onSubmit={handleSubmit} noValidate>
+    <form
+      ref={formRef}
+      className="feedback-form"
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <fieldset
         className="feedback-rating"
+        tabIndex={-1}
         aria-invalid={Boolean(errors.nota)}
         aria-describedby={errors.nota ? `${idPrefix}-rating-error` : undefined}
       >
@@ -102,9 +112,14 @@ export function FeedbackForm({
           }}
           placeholder={placeholder}
           aria-invalid={Boolean(errors.comentariu)}
+          aria-describedby={
+            errors.comentariu ? `${idPrefix}-comment-error` : undefined
+          }
         />
         {errors.comentariu && (
-          <span className="field-error">{errors.comentariu}</span>
+          <span id={`${idPrefix}-comment-error`} className="field-error">
+            {errors.comentariu}
+          </span>
         )}
         <span className="field-hint">
           {comment.trim().length} / {MAX_COMMENT_LENGTH} caractere.

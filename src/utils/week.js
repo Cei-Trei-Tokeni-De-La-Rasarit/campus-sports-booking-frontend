@@ -5,6 +5,11 @@ const DAY_MONTH = new Intl.DateTimeFormat('ro-RO', {
   day: 'numeric',
   month: 'long',
 });
+const SPOKEN_DATE = new Intl.DateTimeFormat('ro-RO', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
 const MONTH = new Intl.DateTimeFormat('ro-RO', {month: 'long'});
 const WEEKDAY = new Intl.DateTimeFormat('ro-RO', {weekday: 'long'});
 
@@ -60,6 +65,16 @@ export function weekdayName(date) {
  */
 export function formatDayMonth(date) {
   return DAY_MONTH.format(date);
+}
+
+/**
+ * Data unui slot în cuvinte, pentru cititoarele de ecran: „duminică, 13
+ * decembrie”.
+ * @param {string} isoDate „AAAA-LL-ZZ”.
+ * @return {string}
+ */
+export function formatSpokenDate(isoDate) {
+  return SPOKEN_DATE.format(fromIsoDate(isoDate));
 }
 
 /**

@@ -1,6 +1,8 @@
 import {useState} from 'react';
 import {Link} from 'react-router';
 
+import {useFocusFirstInvalid} from '../hooks/useFocusFirstInvalid.js';
+
 // Lungimea maximă a regulamentului, aceeași ca în backend (KAN-110).
 const MAX_REGULATION_LENGTH = 5000;
 
@@ -36,6 +38,7 @@ function validateRegulation(text) {
 export function RegulationForm({initialText, isSaving, onSubmit}) {
   const [text, setText] = useState(initialText);
   const [error, setError] = useState('');
+  const [formRef, focusFirstInvalid] = useFocusFirstInvalid();
 
   function handleChange(event) {
     setText(event.target.value);
@@ -46,13 +49,19 @@ export function RegulationForm({initialText, isSaving, onSubmit}) {
     event.preventDefault();
     const newError = validateRegulation(text);
     setError(newError);
+    focusFirstInvalid();
     if (!newError) {
       onSubmit(text.trim());
     }
   }
 
   return (
-    <form className="card regulation-form" onSubmit={handleSubmit} noValidate>
+    <form
+      ref={formRef}
+      className="card regulation-form"
+      onSubmit={handleSubmit}
+      noValidate
+    >
       {/* Indicația și eroarea stau în afara etichetei, ca numărul de
           caractere să nu facă parte din numele câmpului. */}
       <div className="field">

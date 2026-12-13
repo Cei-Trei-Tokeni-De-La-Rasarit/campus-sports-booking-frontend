@@ -34,9 +34,11 @@ test('clientul vede ce rol cere pagina „Utilizatori”', async ({page}) => {
   await logIn(page, ACCOUNTS.client);
   await page.goto('/utilizatori');
 
-  await expect(page.getByRole('alert')).toContainText(
-    'Nu ai acces la această pagină. Pagina este doar pentru administratori.',
-  );
+  await expect(
+    page.getByText(
+      'Nu ai acces la această pagină. Pagina este doar pentru administratori.',
+    ),
+  ).toBeVisible();
   await page.getByRole('link', {name: 'Înapoi la catalog'}).click();
   await expect(page).toHaveURL(/\/catalog$/);
 });

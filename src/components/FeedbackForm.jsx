@@ -71,9 +71,6 @@ export function FeedbackForm({
         }
       >
         <legend>Nota *</legend>
-        <span id={`${idPrefix}-rating-hint`} className="field-hint">
-          1 = slab, 5 = excelent
-        </span>
         {RATINGS.map((value) => (
           <label key={value} className="feedback-rating-option">
             <input
@@ -89,6 +86,10 @@ export function FeedbackForm({
             {value}
           </label>
         ))}
+        <span id={`${idPrefix}-rating-hint`} className="field-hint">
+          <span>1 = slab</span>
+          <span>5 = excelent</span>
+        </span>
         {errors.nota && (
           <span id={`${idPrefix}-rating-error`} className="field-error">
             {errors.nota}

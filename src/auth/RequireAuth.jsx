@@ -59,14 +59,17 @@ export function RequireAuth({roles, children}) {
   }
   if (roles && !roles.includes(user.rol)) {
     return (
-      <main className="page">
-        <h1>Acces restricționat</h1>
-        <p className="alert alert-error" role="alert">
-          Nu ai acces la această pagină. {ROLE_REQUIREMENTS[roles.join()] ?? ''}
-        </p>
-        <Link to="/catalog" className="button button-primary">
-          Înapoi la catalog
-        </Link>
+      <main className="auth-page">
+        <div className="access-denied">
+          <h1>Acces restricționat</h1>
+          <p>
+            Nu ai acces la această pagină.{' '}
+            {ROLE_REQUIREMENTS[roles.join()] ?? ''}
+          </p>
+          <Link to="/catalog" className="button button-primary">
+            Înapoi la catalog
+          </Link>
+        </div>
       </main>
     );
   }

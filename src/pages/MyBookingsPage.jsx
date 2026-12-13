@@ -79,10 +79,10 @@ function SlotText({slot, facility}) {
       <Link to={`/facilitati/${slot.facilitate_id}/calendar`}>
         {facility?.nume ?? 'Sală'}
       </Link>
-      {'  |  '}
-      {weekdayName(day)}, {formatDayMonth(day)}
-      {'  |  '}
-      {formatTime(slot.ora_start)} – {formatTime(slot.ora_sfarsit)}
+      <span className="my-booking-when">
+        {weekdayName(day)}, {formatDayMonth(day)} · {formatTime(slot.ora_start)}{' '}
+        – {formatTime(slot.ora_sfarsit)}
+      </span>
     </span>
   );
 }

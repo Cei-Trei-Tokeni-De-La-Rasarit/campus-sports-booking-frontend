@@ -1,5 +1,5 @@
 // Bara de sus pe telefon (KAN-141): la 375 px, linkurile stau în butonul
-// „Meniu”, iar nicio pagină nu se derulează în lateral.
+// „Meniu” (împreună cu „Ieșire”), iar nicio pagină nu se derulează în lateral.
 import {expect, test} from '@playwright/test';
 
 import {ACCOUNTS, logIn} from './helpers.js';
@@ -50,9 +50,8 @@ for (const [role, paths] of Object.entries(PAGES)) {
       await expect(
         page.getByRole('link', {name: /^Notificări/}),
       ).toBeInViewport({ratio: 1});
-      await expect(page.getByRole('button', {name: 'Ieșire'})).toBeInViewport({
-        ratio: 1,
-      });
+      // „Ieșire” stă în meniu, nu în bară.
+      await expect(page.getByRole('button', {name: 'Ieșire'})).toHaveCount(0);
     }
   });
 }

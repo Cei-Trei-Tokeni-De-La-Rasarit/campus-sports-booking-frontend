@@ -158,6 +158,16 @@ export function Header() {
             Părerea ta
           </NavLink>
         )}
+        {user && (
+          // Pe telefon, „Ieșire” stă în meniu; pe desktop e în bara de sus.
+          <button
+            type="button"
+            className="header-link header-nav-signout"
+            onClick={handleSignOut}
+          >
+            Ieșire
+          </button>
+        )}
       </nav>
 
       <div className="header-account">

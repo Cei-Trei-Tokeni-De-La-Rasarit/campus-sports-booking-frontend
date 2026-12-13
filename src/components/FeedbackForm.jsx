@@ -75,7 +75,10 @@ export function FeedbackForm({
         className="feedback-rating"
         tabIndex={-1}
         aria-invalid={Boolean(errors.nota)}
-        aria-describedby={errors.nota ? `${idPrefix}-rating-error` : undefined}
+        aria-describedby={
+          `${idPrefix}-rating-hint` +
+          (errors.nota ? ` ${idPrefix}-rating-error` : '')
+        }
       >
         <legend>Nota *</legend>
         {RATINGS.map((value) => (
@@ -93,6 +96,10 @@ export function FeedbackForm({
             {value}
           </label>
         ))}
+        <span id={`${idPrefix}-rating-hint`} className="field-hint">
+          <span>1 = slab</span>
+          <span>5 = excelent</span>
+        </span>
         {errors.nota && (
           <span id={`${idPrefix}-rating-error`} className="field-error">
             {errors.nota}

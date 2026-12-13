@@ -5,12 +5,20 @@ import {useAuth} from '../auth/AuthContext.jsx';
 import {LoginForm} from '../components/LoginForm.jsx';
 import {RegisterForm} from '../components/RegisterForm.jsx';
 
+// Mesajul pentru utilizatorul trimis aici de o pagină care cere cont
+// (motivul vine din RequireAuth).
+const REASON_MESSAGES = {
+  booking: 'Autentifică-te ca să rezervi intervalul.',
+  waitlist: 'Autentifică-te ca să intri pe lista de așteptare.',
+  page: 'Autentifică-te ca să continui.',
+};
+
 const TABS = [
-  {id: 'login', label: 'Autentificare'},
+  {id: 'login', label: 'Am cont'},
   {id: 'register', label: 'Cont nou'},
 ];
 
-/** Pagina de autentificare, cu tab-urile „Autentificare” și „Cont nou”. */
+/** Pagina de autentificare, cu tab-urile „Am cont” și „Cont nou”. */
 export function LoginPage() {
   const {user, sessionExpired, signIn, signUp} = useAuth();
   const navigate = useNavigate();
@@ -20,6 +28,7 @@ export function LoginPage() {
   const destination = location.state?.from ?? '/catalog';
   // Mesajul de la pagina care a trimis aici (de exemplu, parola schimbată).
   const message = location.state?.message ?? '';
+  const reasonMessage = REASON_MESSAGES[location.state?.reason];
 
   if (user) {
     return <Navigate to={destination} replace />;
@@ -38,11 +47,16 @@ export function LoginPage() {
   return (
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="auth-title">
-        <h1 id="auth-title">Autentificare în Campus</h1>
+        <h1 id="auth-title">Intră în contul tău USV</h1>
 
         {sessionExpired && (
           <p className="alert alert-info" role="status">
             Sesiunea a expirat. Autentifică-te din nou.
+          </p>
+        )}
+        {reasonMessage && (
+          <p className="alert alert-info" role="status">
+            {reasonMessage}
           </p>
         )}
         {message && (

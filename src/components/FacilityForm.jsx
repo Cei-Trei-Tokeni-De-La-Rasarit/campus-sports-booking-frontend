@@ -90,6 +90,8 @@ export function FacilityForm({
   );
   const [errors, setErrors] = useState({});
   const [scheduleErrors, setScheduleErrors] = useState({});
+  const id = useId();
+  const [formRef, focusFirstInvalid] = useFocusFirstInvalid();
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
 
   function handleChange(event) {

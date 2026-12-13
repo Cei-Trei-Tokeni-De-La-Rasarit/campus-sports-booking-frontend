@@ -2034,8 +2034,12 @@ button.notification-content {
     display: none;
   }
 
+  /* „Ieșire” din meniu: tot rândul e apăsabil, cel puțin 44 px (KAN-155). */
   .header-menu-button + .header-nav .header-nav-signout {
     display: block;
+    width: 100%;
+    min-height: 44px;
+    text-align: left;
   }
 }
 

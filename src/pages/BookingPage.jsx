@@ -6,6 +6,7 @@ import {getFacility, getRegulation, listSlots} from '../api/facilityApi.js';
 import {
   CANCELLATION_NOTICE_HOURS,
   canBeCancelled,
+  cancellationDeadline,
   formatDayMonth,
   formatTime,
   fromIsoDate,
@@ -115,27 +116,40 @@ export function BookingPage() {
 
   const {facility, slot, rules} = result;
   const day = fromIsoDate(slot.data);
-  const isBookable = slot.stare === 'liber' && !hasStarted(slot, new Date());
+  const now = new Date();
+  const isBookable = slot.stare === 'liber' && !hasStarted(slot, now);
+  const isCancellable = canBeCancelled(slot, now);
 
   if (booking) {
     return (
       <main className="booking-page">
         <div className="booking-title">
           <h1>Rezervare confirmată</h1>
-          <p>
-            Ai rezervat {facility.nume}, {weekdayName(day).toLowerCase()}{' '}
-            {formatDayMonth(day)}, între {formatTime(slot.ora_start)} și{' '}
-            {formatTime(slot.ora_sfarsit)}.
+          <p>Rezervarea apare acum în „Rezervările mele”.</p>
+        </div>
+        <section
+          className="booking-card booking-success"
+          aria-labelledby="success-title"
+        >
+          <h2 id="success-title">Detaliile rezervării</h2>
+          <BookingSummary facility={facility} slot={slot} day={day} />
+          <p className={isCancellable ? 'booking-hint' : 'booking-hint-late'}>
+            {isCancellable
+              ? `Poți anula sau reprograma rezervarea până ${formatDeadline(
+                  cancellationDeadline(slot),
+                )}, din „Rezervările mele”.`
+              : `Rezervarea nu mai poate fi anulată sau reprogramată: ` +
+                `începe în mai puțin de ${CANCELLATION_NOTICE_HOURS} de ore.`}
           </p>
-        </div>
-        <div className="booking-actions">
-          <Link to="/rezervari" className="button button-primary">
-            Vezi rezervările mele
-          </Link>
-          <Link to={calendarLink} className="button booking-back">
-            Înapoi la calendar
-          </Link>
-        </div>
+          <div className="booking-actions">
+            <Link to="/rezervari" className="button button-primary">
+              Vezi rezervările mele
+            </Link>
+            <Link to={calendarLink} className="button booking-back">
+              Înapoi la calendar
+            </Link>
+          </div>
+        </section>
       </main>
     );
   }
@@ -151,92 +165,136 @@ export function BookingPage() {
       </div>
 
       <div className="booking-grid">
-        <div className="booking-left">
-          <section className="booking-card" aria-labelledby="summary-title">
-            <h2 id="summary-title">Rezumatul rezervării</h2>
-            <dl className="booking-summary">
-              <dt>Sala</dt>
-              <dd>{facility.nume}</dd>
-              <dt>Locație</dt>
-              <dd>{facility.locatie}</dd>
-              <dt>Data</dt>
-              <dd>
-                {weekdayName(day)}, {formatDayMonth(day)}
-              </dd>
-              <dt>Interval</dt>
-              <dd>
-                {formatTime(slot.ora_start)} – {formatTime(slot.ora_sfarsit)}
-              </dd>
-              <dt>Status interval</dt>
-              <dd className={isBookable ? 'booking-free' : 'booking-busy'}>
-                {isBookable ? 'Liber' : 'Indisponibil'}
-              </dd>
-            </dl>
+        <section className="booking-card" aria-labelledby="summary-title">
+          <h2 id="summary-title">Rezumatul rezervării</h2>
+          <BookingSummary
+            facility={facility}
+            slot={slot}
+            day={day}
+            isBookable={isBookable}
+          />
+        </section>
+
+        <div className="booking-right">
+          <section className="booking-card" aria-labelledby="rules-title">
+            <h2 id="rules-title">Regulamentul sălii</h2>
+            {rules ? (
+              <div className="booking-rules">
+                {rules
+                  .split('\n')
+                  .filter((line) => line.trim())
+                  .map((line, index) => (
+                    <p key={index}>{line}</p>
+                  ))}
+              </div>
+            ) : (
+              <p className="empty-state">Sala nu are un regulament publicat.</p>
+            )}
           </section>
 
-          {submitError && (
-            <p className="alert alert-error" role="alert">
-              {submitError}
-            </p>
-          )}
+          {/* Bifa și butonul stau împreună, după regulament: pe telefon nu
+              mai trebuie derulat între ele, iar cu Tab butonul vine imediat
+              după bifă. Pe ecrane înguste blocul rămâne lipit jos. */}
+          <div className="booking-decision">
+            <label className="booking-accept">
+              <input
+                type="checkbox"
+                checked={accepted}
+                onChange={(event) => setAccepted(event.target.checked)}
+                disabled={!isBookable}
+              />
+              Am citit și sunt de acord cu regulamentul sălii
+            </label>
 
-          <div className="booking-actions">
-            <Link to={calendarLink} className="button booking-back">
-              Înapoi
-            </Link>
-            <button
-              type="button"
-              className="button button-primary"
-              disabled={!isBookable || !accepted || isSubmitting}
-              onClick={handleConfirm}
-            >
-              {isSubmitting ? 'Se confirmă…' : 'Confirmă rezervarea'}
-            </button>
+            {isBookable && !isCancellable && (
+              <p className="alert alert-warning booking-late">
+                Intervalul începe în mai puțin de {CANCELLATION_NOTICE_HOURS} de
+                ore: după confirmare nu mai poate fi anulat sau reprogramat.
+              </p>
+            )}
+            {submitError && (
+              <p className="alert alert-error" role="alert">
+                {submitError}
+              </p>
+            )}
+
+            <div className="booking-actions">
+              <button
+                type="button"
+                className="button button-primary"
+                disabled={!isBookable || !accepted || isSubmitting}
+                onClick={handleConfirm}
+              >
+                {isSubmitting ? 'Se confirmă…' : 'Confirmă rezervarea'}
+              </button>
+              <Link to={calendarLink} className="button booking-back">
+                Înapoi
+              </Link>
+            </div>
           </div>
           <p className="booking-hint">
             {isBookable
               ? 'Butonul „Confirmă rezervarea” devine activ doar după bifarea regulamentului.'
               : 'Acest interval nu mai poate fi rezervat.'}
           </p>
-          {isBookable && canBeCancelled(slot, new Date()) && (
+          {isBookable && isCancellable && (
             <p className="booking-hint">
               Poți anula rezervarea până cu {CANCELLATION_NOTICE_HOURS} de ore
               înainte de începutul intervalului, din „Rezervările mele”.
             </p>
           )}
-          {isBookable && !canBeCancelled(slot, new Date()) && (
-            <p className="alert alert-warning booking-late">
-              Intervalul începe în mai puțin de {CANCELLATION_NOTICE_HOURS} de
-              ore: după confirmare nu mai poate fi anulat sau reprogramat.
-            </p>
-          )}
         </div>
-
-        <section className="booking-card" aria-labelledby="rules-title">
-          <h2 id="rules-title">Regulamentul sălii</h2>
-          {rules ? (
-            <div className="booking-rules">
-              {rules
-                .split('\n')
-                .filter((line) => line.trim())
-                .map((line, index) => (
-                  <p key={index}>{line}</p>
-                ))}
-            </div>
-          ) : (
-            <p className="empty-state">Sala nu are un regulament publicat.</p>
-          )}
-          <label className="booking-accept">
-            <input
-              type="checkbox"
-              checked={accepted}
-              onChange={(event) => setAccepted(event.target.checked)}
-              disabled={!isBookable}
-            />
-            Am citit și sunt de acord cu regulamentul sălii
-          </label>
-        </section>
       </div>
     </main>
+  );
+}
+
+/**
+ * Sala, locul, data și intervalul rezervării; pe pagina de confirmare și
+ * starea intervalului.
+ * @param {Object} props
+ * @param {Object} props.facility
+ * @param {Object} props.slot
+ * @param {Date} props.day
+ * @param {boolean=} props.isBookable Lipsește pe ecranul de succes.
+ */
+function BookingSummary({facility, slot, day, isBookable}) {
+  return (
+    <dl className="booking-summary">
+      <dt>Sala</dt>
+      <dd>{facility.nume}</dd>
+      <dt>Locație</dt>
+      <dd>{facility.locatie}</dd>
+      <dt>Data</dt>
+      <dd>
+        {weekdayName(day)}, {formatDayMonth(day)}
+      </dd>
+      <dt>Interval</dt>
+      <dd>
+        {formatTime(slot.ora_start)} – {formatTime(slot.ora_sfarsit)}
+      </dd>
+      {isBookable !== undefined && (
+        <>
+          <dt>Status interval</dt>
+          <dd className={isBookable ? 'booking-free' : 'booking-busy'}>
+            {isBookable ? 'Liber' : 'Indisponibil'}
+          </dd>
+        </>
+      )}
+    </dl>
+  );
+}
+
+/**
+ * Termenul de anulare în cuvinte: „luni, 14 decembrie, ora 10:00”.
+ * @param {Date} deadline
+ * @return {string}
+ */
+function formatDeadline(deadline) {
+  const hours = String(deadline.getHours()).padStart(2, '0');
+  const minutes = String(deadline.getMinutes()).padStart(2, '0');
+  return (
+    `${weekdayName(deadline).toLowerCase()}, ${formatDayMonth(deadline)}, ` +
+    `ora ${formatTime(`${hours}:${minutes}`)}`
   );
 }

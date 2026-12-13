@@ -120,6 +120,18 @@ export function canBeCancelled(slot, now) {
 }
 
 /**
+ * Momentul până la care rezervarea slotului se mai poate anula: cu 24 de
+ * ore înainte de începutul lui.
+ * @param {{data: string, ora_start: string}} slot
+ * @return {Date}
+ */
+export function cancellationDeadline(slot) {
+  return new Date(
+    slotStart(slot).getTime() - CANCELLATION_NOTICE_HOURS * 60 * 60 * 1000,
+  );
+}
+
+/**
  * Perioada dintre două zile: „26 – 30 octombrie” sau, dacă lunile diferă,
  * „30 noiembrie – 4 decembrie”.
  * @param {Date} first

@@ -1299,14 +1299,38 @@ button.notification-content {
   align-items: start;
 }
 
-.booking-left {
+.booking-right {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-.booking-left .alert {
+/* Bifa regulamentului, avertismentele și butoanele, împreună (KAN-153). */
+.booking-decision {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 24px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.booking-decision .alert {
   margin: 0;
+}
+
+/* Ecranul de după confirmare: un singur card cu detaliile. */
+.booking-success {
+  max-width: 640px;
+}
+
+/* Pe ecranul de succes, când rezervarea nu mai poate fi anulată. */
+.booking-hint-late {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-warning-text);
 }
 
 .booking-card {
@@ -1690,6 +1714,21 @@ button.notification-content {
 @media (max-width: 1000px) {
   .booking-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Pe telefon, blocul cu bifa și butonul rămâne lipit de marginea de jos
+     cât timp se citește regulamentul. */
+  .booking-decision {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    box-shadow: 0 -4px 12px rgb(22 33 58 / 8%);
+  }
+
+  .booking-decision .booking-actions .button {
+    flex: 1;
+    padding: 11px 12px;
+    text-align: center;
   }
 }
 

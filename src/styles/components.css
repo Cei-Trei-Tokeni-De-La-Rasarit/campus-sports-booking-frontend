@@ -1627,6 +1627,60 @@ button.notification-content {
   color: inherit;
 }
 
+/* Coloana din dreapta: formularul și, sub el, blocările active (KAN-154). */
+.maintenance-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.maintenance-active h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.maintenance-active .alert {
+  margin: 0 0 12px;
+}
+
+.maintenance-active-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.maintenance-active-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.maintenance-active-item p {
+  margin: 0;
+}
+
+.maintenance-active-period {
+  font-weight: 600;
+}
+
+.maintenance-active-reason,
+.maintenance-active-note {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.maintenance-active-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 @media (max-width: 1200px) {
   .maintenance-grid {
     grid-template-columns: minmax(0, 1fr);

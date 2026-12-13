@@ -278,3 +278,43 @@ test('clientul nu are acces la pagina de mentenanță', async ({page}) => {
   await expect(page.getByText('Nu ai acces la această pagină.')).toBeVisible();
   await expect(page.getByLabel('Motiv')).toHaveCount(0);
 });
+
+test('blocarea apare în „Blocări active” și se poate debloca', async ({
+  page,
+}) => {
+  const reason = 'Revizia porților';
+  await logIn(page, ACCOUNTS.manager);
+  await openMaintenance(page, FACILITY);
+
+  const free = await findInterval(page, '8:00 – 10:00');
+  await free.click();
+  await page.getByLabel('Motiv').fill(reason);
+  await submit(page);
+  await expect(page.getByText(/Rezervările anulate nu se refac/)).toHaveCount(
+    0,
+  );
+  await page.getByRole('button', {name: 'Confirmă blocarea'}).click();
+  await expect(page.getByRole('row', {name: /^8:00 – 10:00/})).toContainText(
+    'Blocat',
+  );
+
+  const active = page.getByRole('region', {name: 'Blocări active'});
+  const block = active.getByRole('listitem').filter({hasText: reason});
+  await expect(block).toContainText('8:00 – 10:00');
+
+  // „Renunță” nu deblochează nimic.
+  await block.getByRole('button', {name: 'Deblochează'}).click();
+  await expect(block).toContainText('Rezervările anulate la blocare nu se');
+  await block.getByRole('button', {name: 'Renunță'}).click();
+  await expect(block.getByRole('button', {name: 'Deblochează'})).toBeVisible();
+
+  await block.getByRole('button', {name: 'Deblochează'}).click();
+  await block.getByRole('button', {name: 'Confirmă deblocarea'}).click();
+
+  await expect(active.getByRole('status')).toHaveText(
+    'Blocarea a fost anulată. Un interval a redevenit liber.',
+  );
+  await expect(block).toHaveCount(0);
+  // Intervalul se poate alege din nou: e liber în calendar.
+  await expect(free).toBeVisible();
+});

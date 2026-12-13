@@ -64,6 +64,10 @@ function validateFacility(values) {
  * @param {function(Object, Object): void} props.onSubmit Primește datele
  *     facilității și programul, în formatul cerut de API.
  * @param {function(): void} props.onCancel
+ * @param {?function(): void} props.onDelete Șterge facilitatea editată. Fără
+ *     ea (null), zona de ștergere nu apare (sală nouă sau manager).
+ * @param {?function(): void} props.onDeactivate Pune facilitatea editată pe
+ *     „inactivă”, în locul ștergerii.
  */
 export function FacilityForm({
   facility,
@@ -71,6 +75,8 @@ export function FacilityForm({
   isSaving,
   onSubmit,
   onCancel,
+  onDelete = null,
+  onDeactivate = null,
 }) {
   // Descrierea poate lipsi în API (null); în câmpul de text devine ''.
   const [values, setValues] = useState(() =>
@@ -83,6 +89,7 @@ export function FacilityForm({
   );
   const [errors, setErrors] = useState({});
   const [scheduleErrors, setScheduleErrors] = useState({});
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
 
   function handleChange(event) {
     const {name, value} = event.target;
@@ -227,6 +234,61 @@ export function FacilityForm({
           {isSaving ? 'Se salvează...' : 'Salvează'}
         </button>
       </div>
+
+      {facility && onDelete && (
+        <div className="facility-delete">
+          {isConfirmingDelete ? (
+            <div role="group" aria-label="Confirmare ștergere">
+              <p className="my-booking-question">
+                Sigur ștergi sala „{facility.nume}”?
+              </p>
+              <p className="facility-delete-text">
+                Sala, programul ei și intervalele din calendar se șterg
+                definitiv. O sală cu rezervări (chiar și anulate) nu se poate
+                șterge, ca să rămână istoricul lor. O poți dezactiva în loc:
+                nimeni nu o mai poate rezerva, iar programul rămâne același.
+              </p>
+              <div className="my-booking-actions">
+                <button
+                  type="button"
+                  className="button button-danger"
+                  onClick={onDelete}
+                  disabled={isSaving}
+                >
+                  Da, șterge
+                </button>
+                {onDeactivate && facility.status !== 'inactiva' && (
+                  <button
+                    type="button"
+                    className="button button-secondary"
+                    onClick={onDeactivate}
+                    disabled={isSaving}
+                  >
+                    Dezactivează în loc
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="button booking-back"
+                  onClick={() => setIsConfirmingDelete(false)}
+                  disabled={isSaving}
+                >
+                  Renunță
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="button button-danger"
+              onClick={() => setIsConfirmingDelete(true)}
+              disabled={isSaving}
+            >
+              Șterge sala
+            </button>
+          )}
+        </div>
+      )}
     </form>
   );
 }

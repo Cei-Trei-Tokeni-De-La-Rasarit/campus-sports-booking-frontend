@@ -2,19 +2,13 @@ import {useEffect, useState} from 'react';
 import {Link, useParams} from 'react-router';
 
 import {getFacility, getSchedule} from '../api/facilityApi.js';
+import {CalendarViewControls} from '../components/CalendarViewControls.jsx';
 import {FacilityReviews} from '../components/FacilityReviews.jsx';
 import {WeekCalendar} from '../components/WeekCalendar.jsx';
-import {WeekNavigation} from '../components/WeekNavigation.jsx';
+import {useCalendarView} from '../hooks/useCalendarView.js';
 import {useWeekSlots} from '../hooks/useWeekSlots.js';
 import {describeSchedule} from '../utils/schedule.js';
-import {
-  addDays,
-  formatDayMonth,
-  formatRange,
-  startOfWeek,
-  toIsoDate,
-  weekdayName,
-} from '../utils/week.js';
+import {formatDayMonth, formatRange, weekdayName} from '../utils/week.js';
 
 // Un id de facilitate e un număr întreg pozitiv; altfel nu trimitem cererea.
 const VALID_ID = /^[1-9]\d{0,9}$/;
@@ -22,30 +16,6 @@ const NOT_FOUND_MESSAGE = 'Facilitatea nu există.';
 // Cât de des se cer din nou sloturile, ca rezervările altora să apară fără
 // reîncărcarea paginii (KAN-146).
 const REFRESH_MS = 30_000;
-
-// Pe ecranele mai înguste de atât, tabelul săptămânii nu încape, deci
-// calendarul se deschide pe vederea pe zi (KAN-147).
-const NARROW_SCREEN = '(max-width: 767px)';
-const WEEK_VIEW = 'week';
-const DAY_VIEW = 'day';
-
-/**
- * Vederea cu care se deschide calendarul: pe zi pe telefon, altfel pe
- * săptămână.
- * @return {string}
- */
-function initialView() {
-  return window.matchMedia(NARROW_SCREEN).matches ? DAY_VIEW : WEEK_VIEW;
-}
-
-/**
- * Ziua de azi, la ora 00:00.
- * @return {Date}
- */
-function today() {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-}
 
 /**
  * Ora și minutul, de exemplu „13:05”.
@@ -77,9 +47,8 @@ export function CalendarPage() {
     nextWeek,
     showWeekOf,
   } = useWeekSlots(isValidId ? id : null, undefined, REFRESH_MS);
-  const [view, setView] = useState(initialView);
-  // Ziua afișată în vederea pe zi.
-  const [day, setDay] = useState(today);
+  const calendarView = useCalendarView(days, showWeekOf);
+  const {isDayView, day, dayIso} = calendarView;
 
   useEffect(() => {
     if (!isValidId) {
@@ -109,28 +78,6 @@ export function CalendarPage() {
     };
   }, [id, isValidId]);
 
-  /**
-   * Afișează ziua dată în vederea pe zi; dacă e în altă săptămână, se
-   * încarcă săptămâna ei.
-   * @param {Date} newDay
-   */
-  function showDay(newDay) {
-    setDay(newDay);
-    showWeekOf(newDay);
-  }
-
-  /** Trece pe vederea pe zi, cu o zi din săptămâna afișată. */
-  function switchToDayView() {
-    const weekStart = startOfWeek(days[0]);
-    const current = today();
-    const isCurrentWeek =
-      toIsoDate(startOfWeek(current)) === toIsoDate(weekStart);
-    setDay(isCurrentWeek ? current : weekStart);
-    setView(DAY_VIEW);
-  }
-
-  const isDayView = view === DAY_VIEW;
-  const dayIso = toIsoDate(day);
   const shownSlots = isDayView
     ? slots.filter((slot) => slot.data === dayIso)
     : slots;
@@ -177,50 +124,11 @@ export function CalendarPage() {
               : `Săptămâna ${formatRange(days[0], days[days.length - 1])}`}{' '}
             · apasă pe un interval liber ca să îl rezervi.
           </p>
-          <div className="calendar-controls">
-            <div
-              className="calendar-view-switch"
-              role="group"
-              aria-label="Vedere"
-            >
-              <button
-                type="button"
-                className="button button-secondary"
-                aria-pressed={!isDayView}
-                onClick={() => setView(WEEK_VIEW)}
-              >
-                Săptămână
-              </button>
-              <button
-                type="button"
-                className="button button-secondary"
-                aria-pressed={isDayView}
-                onClick={() => !isDayView && switchToDayView()}
-              >
-                Zi
-              </button>
-            </div>
-            {isDayView ? (
-              <div className="calendar-week-nav">
-                <button
-                  type="button"
-                  className="button button-secondary"
-                  onClick={() => showDay(addDays(day, -1))}
-                >
-                  ← Ziua anterioară
-                </button>
-                <button
-                  type="button"
-                  className="button button-secondary"
-                  onClick={() => showDay(addDays(day, 1))}
-                >
-                  Ziua următoare →
-                </button>
-              </div>
-            ) : (
-              <WeekNavigation onPrevious={previousWeek} onNext={nextWeek} />
-            )}
-          </div>
+          <CalendarViewControls
+            view={calendarView}
+            onPreviousWeek={previousWeek}
+            onNextWeek={nextWeek}
+          />
         </div>
       </div>
 

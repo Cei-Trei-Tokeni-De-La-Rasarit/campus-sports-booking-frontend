@@ -132,12 +132,16 @@ test('„Doar săli disponibile azi” ascunde sălile fără intervale', async 
   await expect(card).toBeVisible();
 
   // Ștergem sala, ca celelalte teste să găsească datele din seed.sql.
-  page.on('dialog', (dialog) => dialog.accept());
   await page.getByRole('link', {name: 'Facilități'}).click();
   await page
     .getByRole('article')
     .filter({hasText: closedFacility})
-    .getByRole('button', {name: 'Șterge'})
+    .getByRole('button', {name: 'Editează'})
+    .click();
+  await page.getByRole('button', {name: 'Șterge sala'}).click();
+  await page
+    .getByRole('group', {name: 'Confirmare ștergere'})
+    .getByRole('button', {name: 'Da, șterge'})
     .click();
   await expect(
     page.getByText(`Facilitatea „${closedFacility}” a fost ștearsă.`),

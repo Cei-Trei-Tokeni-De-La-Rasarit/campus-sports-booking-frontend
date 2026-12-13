@@ -9,18 +9,17 @@ const STATUS_LABELS = {
 };
 
 /**
- * Cardul unei facilități din listă, cu butoanele de editare și ștergere și
- * linkurile către regulamentul și mentenanța ei.
+ * Cardul unei facilități din listă, cu butonul principal „Editează” și
+ * linkurile către regulamentul și mentenanța ei. Ștergerea se face din
+ * formularul de editare.
  * @param {Object} props
  * @param {Object} props.facility
  * @param {Object=} props.schedule Programul din API; lipsește dacă nu a
  *     putut fi încărcat.
  * @param {boolean} props.disabled Dacă butoanele sunt blocate (cerere în curs).
  * @param {function(Object): void} props.onEdit
- * @param {?function(Object): void} props.onDelete Fără ea (null), butonul
- *     „Șterge” nu apare (de exemplu, pentru manager).
  */
-export function FacilityCard({facility, schedule, disabled, onEdit, onDelete}) {
+export function FacilityCard({facility, schedule, disabled, onEdit}) {
   const scheduleLines = schedule ? formatSchedule(schedule) : [];
 
   return (
@@ -54,7 +53,7 @@ export function FacilityCard({facility, schedule, disabled, onEdit, onDelete}) {
       <div className="facility-card-actions">
         <button
           type="button"
-          className="button button-secondary"
+          className="button button-primary"
           onClick={() => onEdit(facility)}
           disabled={disabled}
         >
@@ -72,16 +71,6 @@ export function FacilityCard({facility, schedule, disabled, onEdit, onDelete}) {
         >
           Mentenanță
         </Link>
-        {onDelete && (
-          <button
-            type="button"
-            className="button button-danger"
-            onClick={() => onDelete(facility)}
-            disabled={disabled}
-          >
-            Șterge
-          </button>
-        )}
       </div>
     </article>
   );

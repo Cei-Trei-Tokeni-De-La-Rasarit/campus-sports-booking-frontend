@@ -148,17 +148,36 @@ export function FacilitiesPage() {
     setIsSaving(false);
   }
 
+  // Confirmarea ștergerii se cere în formular; aici se execută operația.
+  // Dacă eșuează (de exemplu, sala are rezervări), formularul rămâne deschis.
   async function handleDelete(facility) {
-    const isConfirmed = window.confirm(
-      `Sigur vrei să ștergi facilitatea „${facility.nume}”?`,
-    );
-    if (!isConfirmed) {
-      return;
-    }
-    await runOperation(
+    const isDone = await runOperation(
       () => deleteFacility(facility.id),
       `Facilitatea „${facility.nume}” a fost ștearsă.`,
     );
+    if (isDone) {
+      setForm(null);
+    }
+  }
+
+  // Dezactivarea păstrează datele salvate ale sălii; se schimbă doar statusul,
+  // iar programul nu se atinge.
+  async function handleDeactivate(facility) {
+    const isDone = await runOperation(
+      () =>
+        updateFacility(facility.id, {
+          nume: facility.nume,
+          sport: facility.sport,
+          locatie: facility.locatie,
+          capacitate: facility.capacitate,
+          descriere: facility.descriere ?? null,
+          status: 'inactiva',
+        }),
+      `Facilitatea „${facility.nume}” a fost dezactivată.`,
+    );
+    if (isDone) {
+      setForm(null);
+    }
   }
 
   // La editare, programul se citește din nou de la server, ca formularul să
@@ -220,6 +239,14 @@ export function FacilitiesPage() {
           isSaving={isSaving}
           onSubmit={handleSubmit}
           onCancel={() => setForm(null)}
+          onDelete={
+            isAdmin && form.facility ? () => handleDelete(form.facility) : null
+          }
+          onDeactivate={
+            isAdmin && form.facility
+              ? () => handleDeactivate(form.facility)
+              : null
+          }
         />
       )}
 
@@ -236,7 +263,6 @@ export function FacilitiesPage() {
             schedule={schedules[facility.id]}
             disabled={isSaving}
             onEdit={openForm}
-            onDelete={isAdmin ? handleDelete : null}
           />
         ))}
       </div>

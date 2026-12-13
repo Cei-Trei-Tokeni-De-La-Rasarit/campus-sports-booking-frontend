@@ -21,7 +21,12 @@ test('managerul editează, dar nu adaugă și nu șterge', async ({page}) => {
   await expect(
     page.getByRole('button', {name: 'Adaugă facilitate'}),
   ).toHaveCount(0);
-  await expect(page.getByRole('button', {name: 'Șterge'})).toHaveCount(0);
+  // Ștergerea e în formularul de editare și doar pentru administrator.
+  await page.getByRole('button', {name: 'Editează'}).first().click();
+  await expect(
+    page.getByRole('heading', {name: 'Editează facilitatea'}),
+  ).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Șterge sala'})).toHaveCount(0);
 });
 
 test('administratorul vede toate sălile și poate adăuga și șterge', async ({
@@ -35,5 +40,8 @@ test('administratorul vede toate sălile și poate adăuga și șterge', async (
   await expect(
     page.getByRole('button', {name: 'Adaugă facilitate'}),
   ).toBeVisible();
-  await expect(page.getByRole('button', {name: 'Șterge'})).toHaveCount(5);
+  // Cardurile nu mai au buton de ștergere; ea e în formularul de editare.
+  await expect(page.getByRole('button', {name: 'Șterge'})).toHaveCount(0);
+  await page.getByRole('button', {name: 'Editează'}).first().click();
+  await expect(page.getByRole('button', {name: 'Șterge sala'})).toBeVisible();
 });

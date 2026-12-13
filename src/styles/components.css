@@ -143,6 +143,12 @@
   background-color: var(--color-danger-active);
 }
 
+/* Butonul ales din comutatorul „Săptămână / Zi” rămâne închis la culoare și
+   la hover. */
+.calendar-view-switch [aria-pressed='true']:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+}
+
 /* Linkul „← Catalog” de deasupra titlului calendarului. */
 .back-link {
   display: inline-block;
@@ -1028,11 +1034,6 @@
   color: var(--color-surface);
   background-color: var(--color-primary);
   border-color: var(--color-primary);
-}
-
-/* Butonul ales rămâne închis la culoare și la hover (KAN-158). */
-.calendar-view-switch [aria-pressed='true']:hover:not(:disabled) {
-  background-color: var(--color-primary-hover);
 }
 
 /* Vederea pe zi: o singură coloană, care încape și pe telefon. */

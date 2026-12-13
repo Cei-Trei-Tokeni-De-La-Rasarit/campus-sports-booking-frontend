@@ -8,6 +8,7 @@ import {
   isoDateIn,
   logIn,
   openCalendarOnDay,
+  spokenDate,
   waitForWeek,
 } from './helpers.js';
 
@@ -46,7 +47,7 @@ async function openMaintenance(page, facility) {
  */
 async function findInterval(page, interval) {
   const button = page.getByRole('button', {
-    name: `Alege intervalul ${interval} din ${DAY}`,
+    name: `Alege intervalul ${interval} din ${spokenDate(DAY)}`,
     exact: true,
   });
   if ((await button.count()) === 0) {
@@ -166,7 +167,9 @@ test('mentenanța anulează rezervarea, blochează calendarul și anunță clien
   ).toBeVisible();
   for (const hours of ['12:00 – 14:00', '14:00 – 16:00']) {
     await expect(
-      page.getByRole('link', {name: `Rezervă intervalul ${hours} din ${DAY}`}),
+      page.getByRole('link', {
+        name: `Rezervă intervalul ${hours} din ${spokenDate(DAY)}`,
+      }),
     ).toHaveCount(0);
   }
 });

@@ -2,6 +2,7 @@ import {Link} from 'react-router';
 
 import {
   formatDayMonth,
+  formatSpokenDate,
   formatTime,
   hasStarted,
   toIsoDate,
@@ -24,7 +25,7 @@ function SelectableCell({slot, isSelected, onSelect}) {
       <button
         type="button"
         className="calendar-cell-link calendar-cell-button"
-        aria-label={`Alege intervalul ${isBusy ? 'ocupat ' : ''}${formatTime(slot.ora_start)} – ${formatTime(slot.ora_sfarsit)} din ${slot.data}`}
+        aria-label={`Alege intervalul ${isBusy ? 'ocupat ' : ''}${formatTime(slot.ora_start)} – ${formatTime(slot.ora_sfarsit)} din ${formatSpokenDate(slot.data)}`}
         aria-pressed={isSelected}
         onClick={() => onSelect(slot)}
       >
@@ -82,7 +83,7 @@ function SlotCell({
           <Link
             to={`${page}/${slot.id}?data=${slot.data}`}
             className="calendar-cell-link"
-            aria-label={`Intră pe lista de așteptare pentru ${hours} din ${slot.data}`}
+            aria-label={`Intră pe lista de așteptare pentru ${hours} din ${formatSpokenDate(slot.data)}`}
           >
             Ocupat
           </Link>
@@ -116,7 +117,7 @@ function SlotCell({
       <Link
         to={`/facilitati/${slot.facilitate_id}/rezervare/${slot.id}?data=${slot.data}`}
         className="calendar-cell-link"
-        aria-label={`Rezervă intervalul ${formatTime(slot.ora_start)} – ${formatTime(slot.ora_sfarsit)} din ${slot.data}`}
+        aria-label={`Rezervă intervalul ${formatTime(slot.ora_start)} – ${formatTime(slot.ora_sfarsit)} din ${formatSpokenDate(slot.data)}`}
       >
         Liber
       </Link>

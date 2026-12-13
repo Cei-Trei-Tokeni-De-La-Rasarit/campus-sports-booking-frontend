@@ -2,7 +2,7 @@
 // unui interval liber și confirmarea mutării.
 import {expect, test} from '@playwright/test';
 
-import {ACCOUNTS, isoDateIn, logIn} from './helpers.js';
+import {ACCOUNTS, isoDateIn, logIn, spokenDate} from './helpers.js';
 
 // În seed.sql, Mihai are o rezervare peste 2 zile, 16:00 – 18:00, la
 // Teren sintetic 1 (sala cu id-ul 2).
@@ -55,7 +55,7 @@ test('studentul mută rezervarea pe alt interval din aceeași sală', async ({
 
   // Alegerea se poate schimba înainte de confirmare.
   const slot = page.getByRole('button', {
-    name: `Alege intervalul 18:00 – 20:00 din ${DAY}`,
+    name: `Alege intervalul 18:00 – 20:00 din ${spokenDate(DAY)}`,
   });
   await slot.click();
   await expect(slot).toHaveAttribute('aria-pressed', 'true');
@@ -86,7 +86,7 @@ test('dacă intervalul ales e luat între timp, apare eroarea serverului', async
 }) => {
   await logIn(page, ACCOUNTS.otherClient);
   await openReschedule(page);
-  const label = `12:00 – 14:00 din ${DAY}`;
+  const label = `12:00 – 14:00 din ${spokenDate(DAY)}`;
   await page.getByRole('button', {name: `Alege intervalul ${label}`}).click();
 
   // Între timp, Ana rezervă același interval, din alt browser.

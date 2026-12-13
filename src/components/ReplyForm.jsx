@@ -1,5 +1,6 @@
 import {useState} from 'react';
 
+import {useFocusFirstInvalid} from '../hooks/useFocusFirstInvalid.js';
 import {MAX_COMMENT_LENGTH} from './FeedbackForm.jsx';
 
 /**
@@ -22,6 +23,7 @@ export function ReplyForm({
   const [text, setText] = useState(initialText);
   const [error, setError] = useState('');
   const id = `reply-${reviewId}`;
+  const [formRef, focusFirstInvalid] = useFocusFirstInvalid();
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -35,13 +37,19 @@ export function ReplyForm({
         `(acum are ${length}).`;
     }
     setError(newError);
+    focusFirstInvalid();
     if (!newError) {
       onSubmit(text.trim());
     }
   }
 
   return (
-    <form className="feedback-form" onSubmit={handleSubmit} noValidate>
+    <form
+      ref={formRef}
+      className="feedback-form"
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <div className="field">
         <label htmlFor={id}>Răspunsul tău (public)</label>
         <textarea
@@ -53,8 +61,13 @@ export function ReplyForm({
             setError('');
           }}
           aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
         />
-        {error && <span className="field-error">{error}</span>}
+        {error && (
+          <span id={`${id}-error`} className="field-error">
+            {error}
+          </span>
+        )}
       </div>
       <div className="my-booking-actions">
         <button

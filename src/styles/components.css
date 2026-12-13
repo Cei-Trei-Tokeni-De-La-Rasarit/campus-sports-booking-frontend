@@ -12,8 +12,13 @@
 }
 
 .header-logo {
+  /* Numele rămâne pe un rând; pe ecranele foarte înguste se scurtează. */
+  min-width: 0;
+  overflow: hidden;
   font-weight: 700;
   letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .header-nav {
@@ -100,7 +105,7 @@
 
 .button-danger {
   background-color: transparent;
-  color: var(--color-error);
+  color: var(--color-error-text);
   border: 1px solid var(--color-error);
 }
 
@@ -113,7 +118,7 @@
 }
 
 .alert-error {
-  color: var(--color-error);
+  color: var(--color-error-text);
   background-color: var(--color-surface);
   border: 1px solid var(--color-error);
 }
@@ -308,7 +313,7 @@
   gap: 12px;
 }
 
-.facility-card-header h3 {
+.facility-card-header h2 {
   margin: 0;
   font-size: 18px;
 }
@@ -417,7 +422,7 @@
 
 .users-own {
   font-size: 13px;
-  color: var(--color-text-placeholder);
+  color: var(--color-text-muted);
 }
 
 .role-badge {
@@ -609,8 +614,8 @@
 }
 
 .catalog-filter-today input {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   margin: 0;
   accent-color: var(--color-primary);
   cursor: pointer;
@@ -638,7 +643,7 @@
   justify-content: center;
   height: 200px;
   font-size: 13px;
-  color: var(--color-text-placeholder);
+  color: var(--color-text-muted);
   background-color: var(--color-surface-muted);
   border-radius: 8px;
 }
@@ -899,7 +904,7 @@
 }
 
 .calendar-cell-past {
-  color: var(--color-text-placeholder);
+  color: var(--color-text-muted);
   background-color: var(--color-surface-muted);
 }
 
@@ -950,7 +955,7 @@
 .calendar-note {
   margin: 0;
   font-size: 13px;
-  color: var(--color-text-placeholder);
+  color: var(--color-text-muted);
 }
 
 /* Contul din bara de sus */
@@ -963,6 +968,8 @@
 }
 
 .header-button {
+  min-width: 44px;
+  min-height: 44px;
   padding: 6px 14px;
   font: inherit;
   color: var(--color-text-on-primary);
@@ -976,12 +983,16 @@
 .header-bell {
   position: relative;
   display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .header-bell-count {
   position: absolute;
-  top: -5px;
-  right: -7px;
+  top: 5px;
+  right: 3px;
   min-width: 13px;
   height: 13px;
   padding: 0 2px;
@@ -1011,8 +1022,8 @@
 }
 
 .notifications-email-option input {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   accent-color: var(--color-primary);
 }
 
@@ -1119,7 +1130,7 @@ button.notification-content {
 
 .notification-time {
   font-size: 13px;
-  color: var(--color-text-placeholder);
+  color: var(--color-text-muted);
   white-space: nowrap;
 }
 
@@ -1223,7 +1234,7 @@ button.notification-content {
 }
 
 .field-error {
-  color: var(--color-error);
+  color: var(--color-error-text);
 }
 
 .field-hint {
@@ -1413,8 +1424,8 @@ button.notification-content {
 }
 
 .booking-accept input {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   margin: 0;
   accent-color: var(--color-primary);
 }
@@ -1536,7 +1547,7 @@ button.notification-content {
 }
 
 .my-booking-error {
-  color: var(--color-error);
+  color: var(--color-error-text);
 }
 
 .my-booking-text {
@@ -1769,6 +1780,9 @@ button.notification-content {
   }
 
   .header-menu-button + .header-nav .header-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
     padding: 8px 0;
     font-size: 16px;
   }
@@ -1788,8 +1802,16 @@ button.notification-content {
     padding: 0 16px;
   }
 
+  .header-logo {
+    font-size: 15px;
+  }
+
   .header-account {
-    gap: 12px;
+    gap: 8px;
+  }
+
+  .header-button {
+    padding: 6px 10px;
   }
 
   .header-user {
@@ -1896,6 +1918,24 @@ button.notification-content {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+  min-height: 32px;
+}
+
+/* Bifele și butoanele radio: eticheta de apăsat are cel puțin 24 px. */
+.feedback-rating-option input,
+.schedule-day-name input,
+.role-form-facility input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.schedule-day-name,
+.role-form-facility,
+.catalog-filter-today,
+.notifications-email-option,
+.booking-accept {
+  min-height: 24px;
 }
 
 /* Regulamentul și bifa pentru preluarea din lista de așteptare (KAN-140). */

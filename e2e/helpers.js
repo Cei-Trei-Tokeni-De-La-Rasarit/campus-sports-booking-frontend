@@ -26,7 +26,8 @@ export async function logIn(page, email) {
   await page.getByLabel('E-mail instituțional').fill(email);
   await page.getByLabel('Parolă').fill(DEMO_PASSWORD);
   await page.getByRole('button', {name: 'Autentificare', exact: true}).click();
-  await expect(page.getByRole('button', {name: 'Ieșire'})).toBeVisible();
+  // Clopoțelul se vede la orice lățime; „Ieșire” e în meniu pe telefon.
+  await expect(page.getByRole('link', {name: /^Notificări/})).toBeVisible();
 }
 
 /**

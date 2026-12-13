@@ -65,9 +65,15 @@ export function FeedbackForm({
       <fieldset
         className="feedback-rating"
         aria-invalid={Boolean(errors.nota)}
-        aria-describedby={errors.nota ? `${idPrefix}-rating-error` : undefined}
+        aria-describedby={
+          `${idPrefix}-rating-hint` +
+          (errors.nota ? ` ${idPrefix}-rating-error` : '')
+        }
       >
         <legend>Nota *</legend>
+        <span id={`${idPrefix}-rating-hint`} className="field-hint">
+          1 = slab, 5 = excelent
+        </span>
         {RATINGS.map((value) => (
           <label key={value} className="feedback-rating-option">
             <input

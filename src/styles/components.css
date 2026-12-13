@@ -39,6 +39,15 @@
   display: none;
 }
 
+/* „Ieșire” din meniu: apare doar pe ecrane înguste. */
+.header-nav-signout {
+  display: none;
+  font-family: inherit;
+  background: none;
+  border-width: 0 0 2px;
+  cursor: pointer;
+}
+
 /* Titlul paginii */
 .page-header {
   display: flex;
@@ -1525,6 +1534,13 @@ button.notification-content {
   color: inherit;
 }
 
+/* Data și ora, pe al doilea rând sub numele sălii. */
+.my-booking-when {
+  display: block;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
 .my-booking-list {
   display: flex;
   flex-direction: column;
@@ -1733,6 +1749,15 @@ button.notification-content {
     padding: 8px 0;
     font-size: 16px;
   }
+
+  /* „Ieșire” trece din bară în meniu: un singur buton vizibil. */
+  .header-account .header-button {
+    display: none;
+  }
+
+  .header-menu-button + .header-nav .header-nav-signout {
+    display: block;
+  }
 }
 
 @media (max-width: 640px) {
@@ -1744,7 +1769,7 @@ button.notification-content {
     padding: 24px 16px;
   }
 
-  /* Pe telefon, bara de sus păstrează doar meniul, clopoțelul și „Ieșire”. */
+  /* Pe telefon, bara de sus păstrează doar meniul și clopoțelul. */
   .header {
     padding: 0 16px;
   }

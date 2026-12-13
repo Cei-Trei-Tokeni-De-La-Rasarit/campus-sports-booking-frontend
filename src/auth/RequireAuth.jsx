@@ -2,6 +2,29 @@ import {Link, Navigate, useLocation} from 'react-router';
 
 import {useAuth} from './AuthContext.jsx';
 
+// Ce rol cere pagina, spus utilizatorului care nu îl are; cheia e lista
+// rolurilor permise, în ordinea din rute.
+const ROLE_REQUIREMENTS = {
+  administrator: 'Pagina este doar pentru administratori.',
+  'manager,administrator':
+    'Pagina este doar pentru manageri și administratori.',
+};
+
+/**
+ * Motivul trimiterii la autentificare, pentru mesajul de pe pagina ei.
+ * @param {string} pathname
+ * @return {string} „booking”, „waitlist” sau „page”.
+ */
+function loginReason(pathname) {
+  if (/^\/facilitati\/[^/]+\/rezervare\//.test(pathname)) {
+    return 'booking';
+  }
+  if (/^\/facilitati\/[^/]+\/lista-asteptare\//.test(pathname)) {
+    return 'waitlist';
+  }
+  return 'page';
+}
+
 /**
  * Afișează pagina doar utilizatorilor autentificați și, dacă se cere, doar
  * celor cu unul dintre rolurile date. Ceilalți ajung la autentificare.
@@ -26,7 +49,10 @@ export function RequireAuth({roles, children}) {
       // Cu tot cu ?..., ca pagina să aibă aceleași date după autentificare.
       <Navigate
         to="/autentificare"
-        state={{from: location.pathname + location.search}}
+        state={{
+          from: location.pathname + location.search,
+          reason: loginReason(location.pathname),
+        }}
         replace
       />
     );
@@ -34,10 +60,13 @@ export function RequireAuth({roles, children}) {
   if (roles && !roles.includes(user.rol)) {
     return (
       <main className="page">
+        <h1>Acces restricționat</h1>
         <p className="alert alert-error" role="alert">
-          Nu ai acces la această pagină.
+          Nu ai acces la această pagină. {ROLE_REQUIREMENTS[roles.join()] ?? ''}
         </p>
-        <Link to="/catalog">Înapoi la catalog</Link>
+        <Link to="/catalog" className="button button-primary">
+          Înapoi la catalog
+        </Link>
       </main>
     );
   }
